@@ -18,7 +18,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getTranslations(locale);
 
-const highlights = ['React', 'TypeScript', 'Next.js', 'Spring Boot', 'Django'];
+const highlights = ['React', 'TypeScript', 'Tailwind CSS', 'Astro', 'Jest'];
 ---
 
 <section id="inicio" class="hero" data-spotlight aria-labelledby="hero-title">
@@ -69,7 +69,7 @@ const highlights = ['React', 'TypeScript', 'Next.js', 'Spring Boot', 'Django'];
     </p>
   </div>
 
-  <a href="#proyectos" class="hero__scroll hero__enter" style="--d: 5" aria-label={t('hero.scrollAria')}>
+  <a href="#experiencia" class="hero__scroll hero__enter" style="--d: 5" aria-label={t('hero.scrollAria')}>
     <span class="hero__scroll-label" aria-hidden="true">{t('hero.scroll')}</span>
     <span class="hero__scroll-line" aria-hidden="true"></span>
   </a>

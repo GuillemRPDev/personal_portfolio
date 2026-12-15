@@ -28,4 +28,9 @@
   .projects__grid--compact {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  /* Una sola tarjeta: ocupa la fila en vez de dejar dos huecos */
+  .projects__grid--compact > li:only-child {
+    grid-column: 1 / -1;
+  }
 }

@@ -76,8 +76,8 @@ describe('splitEmphasis', () => {
       { text: 'Trabajo ', em: false },
       { text: 'seleccionado', em: true },
     ]);
-    expect(splitEmphasis('*Full-stack* developer')).toEqual([
-      { text: 'Full-stack', em: true },
+    expect(splitEmphasis('*Frontend* developer')).toEqual([
+      { text: 'Frontend', em: true },
       { text: ' developer', em: false },
     ]);
     expect(splitEmphasis('Sin cursiva')).toEqual([{ text: 'Sin cursiva', em: false }]);

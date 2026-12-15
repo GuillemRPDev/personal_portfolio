@@ -22,15 +22,15 @@ export const site = {
   initials: 'GR',
   /** Rol profesional por idioma (title de la home, footer, foto, JSON-LD…). */
   role: {
-    es: 'Desarrollador Full Stack',
-    en: 'Full-Stack Developer',
+    es: 'Desarrollador Frontend',
+    en: 'Frontend Developer',
   } satisfies Record<Locale, string>,
   /** URL pública del sitio (canonical, Open Graph, sitemap). */
-  url: 'https://personal-portfolio-alpha-roan.vercel.app',
+  url: 'https://guillemrpdev.pages.dev',
   /** Description por defecto (la de la home) por idioma. */
   description: {
-    es: 'Portfolio de Guillem Riera Padilla, desarrollador full stack. Aplicaciones web con React, TypeScript, Next.js, Spring Boot y Django, de la interfaz a la API.',
-    en: 'Portfolio of Guillem Riera Padilla, a full-stack developer building web applications with React, TypeScript, Next.js, Spring Boot and Django, from the interface to the API.',
+    es: 'Portfolio de Guillem Riera Padilla, desarrollador frontend. Interfaces responsive y accesibles con React, TypeScript y Tailwind CSS, con base de backend en Kotlin y Spring Boot.',
+    en: 'Portfolio of Guillem Riera Padilla, a frontend developer. Responsive, accessible interfaces with React, TypeScript and Tailwind CSS, plus a backend foundation in Kotlin and Spring Boot.',
   } satisfies Record<Locale, string>,
   /** Muestra el indicador «Disponible para trabajar» en el hero y en contacto. */
   availableForWork: true,

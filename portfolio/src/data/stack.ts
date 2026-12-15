@@ -9,23 +9,32 @@
  * de los diccionarios: clave `stack.group.<id>` en `src/i18n/es.ts` y `en.ts`.
  */
 import {
+  siAstro,
+  siClaude,
   siCss,
   siDjango,
   siDocker,
+  siFigma,
+  siGit,
+  siGithub,
   siGithubactions,
+  siGithubcopilot,
+  siHtml5,
   siJavascript,
   siJest,
   siKotlin,
   siMysql,
   siNextdotjs,
-  siPandas,
-  siPhp,
+  siNodedotjs,
   siPython,
   siReact,
+  siRedux,
   siSpringboot,
-  siAstro,
+  siStorybook,
   siTailwindcss,
   siTypescript,
+  siVite,
+  siZod,
 } from 'simple-icons';
 
 export interface StackItem {
@@ -35,7 +44,7 @@ export interface StackItem {
 }
 
 /** Categorías. Cada una necesita su clave `stack.group.<id>` en los diccionarios. */
-export type StackGroupId = 'frontend' | 'backend' | 'data' | 'quality';
+export type StackGroupId = 'frontend' | 'backend' | 'quality' | 'tools';
 
 export interface StackGroup {
   id: StackGroupId;
@@ -50,30 +59,42 @@ export const stackGroups: StackGroup[] = [
     items: [
       item('React', siReact),
       item('TypeScript', siTypescript),
-      item('JavaScript', siJavascript),
-      item('Next.js', siNextdotjs),
-      item('Astro', siAstro),
       item('Tailwind CSS', siTailwindcss),
+      item('JavaScript', siJavascript),
+      item('HTML', siHtml5),
       item('CSS', siCss),
+      item('Redux', siRedux),
+      item('Zod', siZod),
+      item('Astro', siAstro),
+      item('Next.js', siNextdotjs),
     ],
   },
   {
     id: 'backend',
     items: [
-      item('Spring Boot', siSpringboot),
       item('Kotlin', siKotlin),
+      item('Spring Boot', siSpringboot),
+      item('MySQL', siMysql),
+      item('Node.js', siNodedotjs),
       item('Python', siPython),
       item('Django', siDjango),
-      item('PHP', siPhp),
     ],
   },
   {
-    id: 'data',
-    items: [item('MySQL', siMysql), item('Pandas', siPandas)],
+    id: 'quality',
+    items: [item('Jest', siJest), item('Storybook', siStorybook), item('Figma', siFigma)],
   },
   {
-    id: 'quality',
-    items: [item('Docker', siDocker), item('Jest', siJest), item('GitHub Actions', siGithubactions)],
+    id: 'tools',
+    items: [
+      item('Git', siGit),
+      item('GitHub', siGithub),
+      item('GitHub Actions', siGithubactions),
+      item('Docker', siDocker),
+      item('Vite', siVite),
+      item('Claude', siClaude),
+      item('GitHub Copilot', siGithubcopilot),
+    ],
   },
 ];
 

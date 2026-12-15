@@ -10,7 +10,7 @@ interface EmphasisProps {
 
 /**
  * Pinta un texto traducido con su parte en cursiva serif (<em>), esté donde
- * esté en la frase (en inglés el orden cambia: '*Full-stack* developer').
+ * esté en la frase (en inglés el orden cambia: '*Frontend* developer').
  * Sin HTML en los diccionarios ni `set:html`. Se renderiza en build.
  */
 const Emphasis: React.FC<EmphasisProps> = ({ text, emClassName }) => (

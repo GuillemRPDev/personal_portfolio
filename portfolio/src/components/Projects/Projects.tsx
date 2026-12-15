@@ -31,7 +31,7 @@ const Projects: React.FC<ProjectsProps> = ({ projects, locale, now, secondaryLin
       <div className="container">
         <header className="section-header projects__header" data-reveal>
           <p className="eyebrow">
-            <span className="eyebrow-index">01</span> {t('projects.eyebrow')}
+            <span className="eyebrow-index">02</span> {t('projects.eyebrow')}
           </p>
           <h2 id="projects-title" className="section-title">
             <Emphasis text={t('projects.title')} />

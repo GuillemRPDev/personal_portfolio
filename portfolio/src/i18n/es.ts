@@ -20,10 +20,10 @@ export const es = {
   'layout.skipLink': 'Saltar al contenido',
   'meta.projects.title': 'Proyectos',
   'meta.projects.description':
-    'Proyectos de Guillem Riera Padilla, desarrollador full stack: filtra por tecnología y ordena por destacados, recientes o estrellas. Sincronizado con GitHub.',
+    'Proyectos de Guillem Riera Padilla, desarrollador frontend: filtra por tecnología y ordena por destacados, recientes o estrellas. Sincronizado con GitHub.',
   'meta.contact.title': 'Contacto',
   'meta.contact.description':
-    'Contacta con Guillem Riera Padilla, desarrollador full stack disponible para nuevas oportunidades, proyectos y colaboraciones.',
+    'Contacta con Guillem Riera Padilla, desarrollador frontend junior. Busco puesto en Barcelona o en remoto, y estoy abierto a proyectos freelance.',
 
   // ---- Comunes -------------------------------------------------------------
   'common.availableForWork': 'Disponible para trabajar',
@@ -33,6 +33,7 @@ export const es = {
   'nav.label': 'Principal',
   'nav.homeAria': '{name}, inicio',
   'nav.home': 'Inicio',
+  'nav.experience': 'Experiencia',
   'nav.projects': 'Proyectos',
   'nav.stack': 'Stack',
   'nav.about': 'Sobre mí',
@@ -50,14 +51,19 @@ export const es = {
   'footer.backToTop': 'Volver arriba',
 
   // ---- Hero ----------------------------------------------------------------
-  'hero.role': 'Desarrollador *full stack*',
+  'hero.role': 'Desarrollador *Frontend*',
   'hero.lead':
-    'Construyo aplicaciones web de principio a fin: interfaces cuidadas en React y TypeScript, APIs sólidas y código con tests que se puede mantener.',
+    'Creo interfaces responsive y accesibles con React, TypeScript y Tailwind CSS. He trabajado casi un año en Volkswagen Group Services, y tengo base de backend con Kotlin y Spring Boot.',
   'hero.ctaProjects': 'Ver proyectos',
   'hero.ctaContact': 'Contactar',
   'hero.stackLabel': 'Stack principal',
   'hero.scroll': 'Desplázate',
-  'hero.scrollAria': 'Desplázate hasta los proyectos',
+  'hero.scrollAria': 'Desplázate hasta la experiencia',
+
+  // ---- Experiencia ---------------------------------------------------------
+  'experience.eyebrow': 'Experiencia',
+  'experience.title': 'Dónde he *trabajado*',
+  'experience.lead': 'Aplicaciones internas, webs y componentes reutilizables, en equipo y por mi cuenta.',
 
   // ---- Sección de proyectos (home) ----------------------------------------
   'projects.eyebrow': 'Proyectos',
@@ -114,26 +120,26 @@ export const es = {
   'stack.eyebrow': 'Stack',
   'stack.title': 'Herramientas con las que *construyo*',
   'stack.lead':
-    'Tecnologías que he usado en proyectos reales y durante mi formación, del frontend a la base de datos.',
+    'Mi stack principal es React, TypeScript y Tailwind CSS. Next.js y Node.js los he usado en proyectos personales, y Python y Django, en mi formación.',
   'stack.group.frontend': 'Frontend',
   'stack.group.backend': 'Backend',
-  'stack.group.data': 'Datos',
-  'stack.group.quality': 'Calidad y entrega',
+  'stack.group.quality': 'Testing y diseño',
+  'stack.group.tools': 'Herramientas',
 
   // ---- Sobre mí ------------------------------------------------------------
   'about.eyebrow': 'Sobre mí',
-  'about.title': 'De la idea *al despliegue*',
+  'about.title': 'Frontend, con *base fullstack*',
   'about.p1':
-    'Soy {name}, desarrollador full stack con formación en Desarrollo de Aplicaciones Web. Me gusta llevar un producto de principio a fin: interfaces claras con React y TypeScript, lógica de negocio y APIs con Spring Boot o Django, y datos bien modelados en MySQL.',
+    'Soy {name}, desarrollador frontend y Técnico Superior en Desarrollo de Aplicaciones Web. Me especializo en React y TypeScript, y en Volkswagen Group Services también trabajé en el backend con Kotlin y Spring Boot, así que entiendo lo que hay al otro lado de la API.',
   'about.p2':
-    'Cuido lo que no se ve: tipado estricto, tests y CI que permiten cambiar el código sin miedo. Sigo aprendiendo cada día, y mis proyectos más recientes exploran cómo integrar modelos de lenguaje en herramientas útiles.',
+    'Cuido que las interfaces sean responsive y accesibles (WCAG) y que el código tenga tests. Trabajo con Scrum, y uso Claude y Copilot a diario revisando siempre lo que generan.',
   'about.photoAlt': 'Retrato de {name}',
   'about.fact.education.label': 'Formación',
-  'about.fact.education.value': 'Desarrollo de Aplicaciones Web (DAW)',
-  'about.fact.focus.label': 'Enfoque',
-  'about.fact.focus.value': 'Producto completo: interfaz, API y datos',
-  'about.fact.now.label': 'Ahora mismo',
-  'about.fact.now.value': 'Construyendo League Copilot, un coach con LLMs',
+  'about.fact.education.value': 'Técnico Superior en Desarrollo de Aplicaciones Web (DAW)',
+  'about.fact.languages.label': 'Idiomas',
+  'about.fact.languages.value': 'Español y catalán nativos, inglés B2 (Cambridge First)',
+  'about.fact.goal.label': 'Qué busco',
+  'about.fact.goal.value': 'Puesto frontend junior, en Barcelona o en remoto',
 
   // ---- Vídeo de presentación ----------------------------------------------
   'video.title': 'Vídeo de presentación de {name}',
@@ -146,7 +152,7 @@ export const es = {
   'contact.eyebrow': 'Contacto',
   'contact.title': '¿Tienes un proyecto *en mente*?',
   'contact.lead':
-    'Estoy disponible para nuevas oportunidades, proyectos y colaboraciones. Escríbeme y lo hablamos.',
+    'Busco un puesto como desarrollador frontend junior en Barcelona o en remoto, y estoy abierto a nuevos proyectos freelance. Escríbeme y lo hablamos.',
   'contact.cta': 'Escríbeme',
   'contact.copy': 'Copiar email',
   'contact.copied': '¡Copiado!',
@@ -157,7 +163,7 @@ export const es = {
   'contactPage.title': 'Hablemos de tu',
   'contactPage.highlight': 'proyecto',
   'contactPage.subtitle':
-    '¿Buscas un desarrollador full stack para tu equipo o tienes una idea que quieres construir? Escríbeme y te respondo lo antes posible.',
+    '¿Buscas un desarrollador frontend para tu equipo o tienes una idea que quieres construir? Escríbeme y te respondo lo antes posible.',
   'contactPage.sectionLabel': 'Formulario y canales de contacto',
   'contactPage.findMe': 'O encuéntrame en',
 

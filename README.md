@@ -36,6 +36,7 @@ portfolio/
 │  │  ├─ github.ts                ← cliente de la API de GitHub (build time)
 │  │  ├─ projects.ts              ← mezcla, visibilidad, orden y filtro (puro, testeado)
 │  │  ├─ loadProjects.ts          ← punto de entrada para las páginas (API → snapshot)
+│  │  ├─ experience.ts            ← experiencia profesional (textos por idioma)
 │  │  └─ stack.ts                 ← tecnologías de la sección Stack (Simple Icons)
 │  ├─ i18n/
 │  │  ├─ config.ts                ← idiomas, idioma por defecto y metadatos (hreflang, og:locale)

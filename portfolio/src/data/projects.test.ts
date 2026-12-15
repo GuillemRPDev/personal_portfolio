@@ -218,14 +218,14 @@ describe('configuración real + snapshot', () => {
     expect(projects.slice(0, 4).map((p) => p.title)).toEqual([
       'League Copilot',
       'PCF Report Builder',
+      'Portfolio personal',
       'Nessun Dorma',
-      'Cuina',
     ]);
   });
 
   it('oculta los repos de la lista `hidden`', () => {
     const repos = projects.map((p) => p.repo);
-    for (const hidden of ['personal_portfolio', 'react-pokemon', 'projecteProgramacio', 'DAW2']) {
+    for (const hidden of ['react-pokemon', 'projecteProgramacio', 'DAW2']) {
       expect(repos).not.toContain(hidden);
     }
   });
@@ -243,8 +243,8 @@ describe('configuración real + snapshot', () => {
   });
 
   it('las colaboraciones llevan el badge', () => {
-    expect(projects[2].collaboration).toBe(true);
-    expect(projects[3].collaboration).toBe(true);
+    const collaborations = projects.filter((p) => p.collaboration).map((p) => p.title);
+    expect(collaborations).toEqual(['Nessun Dorma', 'Cuina']);
   });
 
   it('no queda ninguna referencia a la cuenta antigua', () => {
@@ -304,7 +304,7 @@ describe('textos de proyecto por idioma', () => {
     const repos = fallback.repos as unknown as RepoData[];
     const es = mergeProjects(repos, projectsConfig, OWNER, 'es').slice(0, 4);
     const en = mergeProjects(repos, projectsConfig, OWNER, 'en').slice(0, 4);
-    expect(en.map((p) => p.title)).toEqual(es.map((p) => p.title));
+    expect(en.map((p) => p.id)).toEqual(es.map((p) => p.id));
     en.forEach((p, i) => {
       expect(p.description).not.toBe(es[i].description);
       expect(p.description).not.toBe(neutralDescription('en'));

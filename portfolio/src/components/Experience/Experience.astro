@@ -1,0 +1,64 @@
+---
+/**
+ * Experiencia profesional: lista cronológica con la empresa y las fechas a
+ * la izquierda y el trabajo a la derecha. Los datos están en `data/experience.ts`.
+ */
+import Emphasis from '../Emphasis/Emphasis';
+import { experience } from '../../data/experience';
+import { getTranslations, type Locale } from '../../i18n';
+import './Experience.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+---
+
+<section id="experiencia" class="section experience" aria-labelledby="experience-title">
+  <div class="container">
+    <header class="section-header" data-reveal>
+      <p class="eyebrow"><span class="eyebrow-index">01</span> {t('experience.eyebrow')}</p>
+      <h2 id="experience-title" class="section-title"><Emphasis text={t('experience.title')} /></h2>
+      <p class="section-lead">{t('experience.lead')}</p>
+    </header>
+
+    <ol class="experience__list" role="list">
+      {
+        experience.map((entry) => (
+          <li class="experience__entry" data-reveal>
+            <div class="experience__head">
+              <p class:list={['experience__period', { 'experience__period--current': entry.current }]}>
+                {entry.current && <span class="pulse-dot" aria-hidden="true" />}
+                {entry.period[locale]}
+              </p>
+              <h3 class="experience__company">{entry.company}</h3>
+              <p class="experience__role">{entry.role[locale]}</p>
+            </div>
+
+            <div class="experience__body">
+              <p class="experience__summary">{entry.summary[locale]}</p>
+
+              {entry.projects?.map((project) => (
+                <div class="experience__project">
+                  <h4>{project.title[locale]}</h4>
+                  {project.meta && <p class="experience__meta">{project.meta[locale]}</p>}
+                  <ul class="experience__points" role="list">
+                    {project.points.map((point) => <li>{point[locale]}</li>)}
+                  </ul>
+                </div>
+              ))}
+
+              {entry.tech && (
+                <ul class="experience__tech" role="list" aria-label={t('card.tech')}>
+                  {entry.tech.map((tech) => <li class="tag">{tech}</li>)}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

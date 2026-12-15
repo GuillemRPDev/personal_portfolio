@@ -12,10 +12,10 @@ export const en: Messages = {
   'layout.skipLink': 'Skip to content',
   'meta.projects.title': 'Projects',
   'meta.projects.description':
-    'Projects by Guillem Riera Padilla, full-stack developer: filter by technology and sort by featured, most recent or most stars. Synced with GitHub.',
+    'Projects by Guillem Riera Padilla, frontend developer: filter by technology and sort by featured, most recent or most stars. Synced with GitHub.',
   'meta.contact.title': 'Contact',
   'meta.contact.description':
-    'Get in touch with Guillem Riera Padilla, a full-stack developer open to new opportunities, projects and collaborations.',
+    'Get in touch with Guillem Riera Padilla, a junior frontend developer looking for a role in Barcelona or remote, and open to freelance projects.',
 
   // ---- Common --------------------------------------------------------------
   'common.availableForWork': 'Available for work',
@@ -25,6 +25,7 @@ export const en: Messages = {
   'nav.label': 'Main',
   'nav.homeAria': '{name}, home',
   'nav.home': 'Home',
+  'nav.experience': 'Experience',
   'nav.projects': 'Projects',
   'nav.stack': 'Stack',
   'nav.about': 'About',
@@ -42,14 +43,19 @@ export const en: Messages = {
   'footer.backToTop': 'Back to top',
 
   // ---- Hero ----------------------------------------------------------------
-  'hero.role': '*Full-stack* developer',
+  'hero.role': '*Frontend* developer',
   'hero.lead':
-    'I build web applications end to end: polished interfaces in React and TypeScript, solid APIs, and well-tested code that is easy to maintain.',
+    'I build responsive, accessible interfaces with React, TypeScript and Tailwind CSS. I spent almost a year at Volkswagen Group Services, and I have a backend foundation in Kotlin and Spring Boot.',
   'hero.ctaProjects': 'View projects',
   'hero.ctaContact': 'Get in touch',
   'hero.stackLabel': 'Core stack',
   'hero.scroll': 'Scroll',
-  'hero.scrollAria': 'Scroll down to the projects',
+  'hero.scrollAria': 'Scroll down to my experience',
+
+  // ---- Experience ----------------------------------------------------------
+  'experience.eyebrow': 'Experience',
+  'experience.title': 'Where I have *worked*',
+  'experience.lead': 'Internal applications, websites and reusable components, in a team and on my own.',
 
   // ---- Projects section (home) ---------------------------------------------
   'projects.eyebrow': 'Projects',
@@ -105,26 +111,26 @@ export const en: Messages = {
   'stack.eyebrow': 'Stack',
   'stack.title': 'The tools I *build with*',
   'stack.lead':
-    'Technologies I have used in real projects and throughout my training, from the frontend to the database.',
+    'My core stack is React, TypeScript and Tailwind CSS. I have used Next.js and Node.js in personal projects, and Python and Django during my training.',
   'stack.group.frontend': 'Frontend',
   'stack.group.backend': 'Backend',
-  'stack.group.data': 'Data',
-  'stack.group.quality': 'Quality and delivery',
+  'stack.group.quality': 'Testing and design',
+  'stack.group.tools': 'Tools',
 
   // ---- About ---------------------------------------------------------------
   'about.eyebrow': 'About',
-  'about.title': 'From idea *to deployment*',
+  'about.title': 'Frontend, with *full-stack foundations*',
   'about.p1':
-    'I’m {name}, a full-stack developer trained in Web Application Development. I enjoy taking a product from start to finish: clear interfaces with React and TypeScript, business logic and APIs with Spring Boot or Django, and well-modeled data in MySQL.',
+    'I’m {name}, a frontend developer with an advanced vocational degree in Web Application Development. I specialize in React and TypeScript, and at Volkswagen Group Services I also worked on the backend with Kotlin and Spring Boot, so I understand what is on the other side of the API.',
   'about.p2':
-    'I care about the parts you don’t see: strict typing, tests and CI that make it safe to change the code. I keep learning every day, and my most recent projects explore how to bring language models into useful tools.',
+    'I make sure interfaces are responsive and accessible (WCAG) and that the code is tested. I work with Scrum, and I use Claude and Copilot every day, always reviewing what they generate.',
   'about.photoAlt': 'Portrait of {name}',
   'about.fact.education.label': 'Education',
-  'about.fact.education.value': 'Web Application Development (DAW)',
-  'about.fact.focus.label': 'Focus',
-  'about.fact.focus.value': 'The whole product: interface, API and data',
-  'about.fact.now.label': 'Right now',
-  'about.fact.now.value': 'Building League Copilot, an LLM-powered coach',
+  'about.fact.education.value': 'Advanced vocational degree in Web Application Development (DAW)',
+  'about.fact.languages.label': 'Languages',
+  'about.fact.languages.value': 'Native Spanish and Catalan, B2 English (Cambridge First)',
+  'about.fact.goal.label': 'Looking for',
+  'about.fact.goal.value': 'A junior frontend role, in Barcelona or remote',
 
   // ---- Intro video ---------------------------------------------------------
   'video.title': 'Introduction video by {name}',
@@ -137,7 +143,7 @@ export const en: Messages = {
   'contact.eyebrow': 'Contact',
   'contact.title': 'Have a project *in mind*?',
   'contact.lead':
-    'I’m open to new opportunities, projects and collaborations. Send me a message and let’s talk.',
+    'I’m looking for a junior frontend developer role in Barcelona or remote, and I’m open to new freelance projects. Send me a message and let’s talk.',
   'contact.cta': 'Write to me',
   'contact.copy': 'Copy email',
   'contact.copied': 'Copied!',
@@ -148,7 +154,7 @@ export const en: Messages = {
   'contactPage.title': 'Let’s talk about your',
   'contactPage.highlight': 'project',
   'contactPage.subtitle':
-    'Looking for a full-stack developer for your team, or have an idea you want to build? Write to me and I’ll get back to you as soon as possible.',
+    'Looking for a frontend developer for your team, or have an idea you want to build? Write to me and I’ll get back to you as soon as possible.',
   'contactPage.sectionLabel': 'Contact form and channels',
   'contactPage.findMe': 'Or find me on',
 

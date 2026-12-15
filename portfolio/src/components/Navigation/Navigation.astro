@@ -22,6 +22,7 @@ const { path } = splitLocaleFromPath(Astro.url.pathname);
 const href = (to: string) => localizePath(to, locale);
 
 const links = [
+  { href: href('/#experiencia'), label: t('nav.experience'), section: 'experiencia', route: null },
   { href: href('/projects-by-tech'), label: t('nav.projects'), section: 'proyectos', route: '/projects-by-tech' },
   { href: href('/#stack'), label: t('nav.stack'), section: 'stack', route: null },
   { href: href('/#sobre-mi'), label: t('nav.about'), section: 'sobre-mi', route: null },
@@ -153,7 +154,7 @@ const isContact = path === '/contact-form';
         toggle.focus();
       }
     });
-    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    window.matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
       if (e.matches) setOpen(false);
     });
 

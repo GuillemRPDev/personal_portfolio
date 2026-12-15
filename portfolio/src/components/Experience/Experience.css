@@ -1,0 +1,101 @@
+.experience__entry {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-7);
+  border-top: 1px solid var(--color-border);
+}
+
+.experience__entry:last-child {
+  padding-bottom: 0;
+}
+
+/* ---- Empresa, puesto y fechas ---- */
+.experience__head {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.experience__period {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.experience__period--current {
+  color: var(--color-success);
+}
+
+.experience__company {
+  font-size: var(--text-xl);
+}
+
+.experience__role {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---- Trabajo realizado ---- */
+.experience__body {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: 68ch;
+}
+
+.experience__summary {
+  font-size: var(--text-lg);
+}
+
+.experience__project {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.experience__project h4 {
+  font-size: var(--text-base);
+}
+
+.experience__meta {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.experience__points {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.experience__points li {
+  position: relative;
+  padding-left: var(--space-5);
+}
+
+.experience__points li::before {
+  content: '';
+  position: absolute;
+  top: 0.8em;
+  left: 0;
+  width: var(--space-3);
+  height: 1px;
+  background: var(--color-border-strong);
+}
+
+.experience__tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 860px) {
+  .experience__entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-7);
+  }
+}

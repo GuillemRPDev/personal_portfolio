@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://personal-portfolio-alpha-roan.vercel.app/sitemap-index.xml
+Sitemap: https://guillemrpdev.pages.dev/sitemap-index.xml

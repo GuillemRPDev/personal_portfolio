@@ -19,7 +19,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getTranslations(locale);
 
-const facts = (['education', 'focus', 'now'] as const).map((id) => ({
+const facts = (['education', 'languages', 'goal'] as const).map((id) => ({
   label: t(`about.fact.${id}.label`),
   value: t(`about.fact.${id}.value`),
 }));
@@ -29,7 +29,7 @@ const facts = (['education', 'focus', 'now'] as const).map((id) => ({
   <div class="container">
     <div class="about__bento" data-reveal-group>
       <article class="about__tile about__bio" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-index">03</span> {t('about.eyebrow')}</p>
+        <p class="eyebrow"><span class="eyebrow-index">04</span> {t('about.eyebrow')}</p>
         <h2 id="about-title" class="section-title"><Emphasis text={t('about.title')} /></h2>
         <div class="about__text">
           <p>{t('about.p1', { name: site.name })}</p>
