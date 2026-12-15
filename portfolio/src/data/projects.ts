@@ -2,10 +2,16 @@
  * Lógica pura de proyectos: mezcla datos de GitHub + curación, visibilidad,
  * ordenación y tecnologías para el filtro.
  *
- * Sin efectos secundarios ni imports en tiempo de ejecución: se testea con
- * Jest y se puede reutilizar en el navegador (orden y filtro en cliente).
+ * Sin efectos secundarios: se testea con Jest y se puede reutilizar en el
+ * navegador (orden y filtro en cliente). Solo importa los diccionarios
+ * para el texto neutro de respaldo.
+ *
+ * Los textos de la curación se resuelven por idioma (ver `resolveLocalized`):
+ * cada idioma genera su propia lista de `Project` a partir de los MISMOS
+ * datos de GitHub.
  */
 
+import { defaultLocale, getTranslations, resolveLocalized, type Locale } from '../i18n';
 import type {
   LanguageShare,
   Project,
@@ -15,8 +21,10 @@ import type {
   SortMode,
 } from './types';
 
-export const NEUTRAL_DESCRIPTION =
-  'Proyecto publicado en GitHub. El código y los detalles están en el repositorio.';
+/** Último recurso para la descripción, en el idioma de la página. */
+export function neutralDescription(locale: Locale = defaultLocale): string {
+  return getTranslations(locale)('projects.neutralDescription');
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Identificadores                                                           */
@@ -162,8 +170,20 @@ function findOverride(config: ProjectsConfig, id: string, owner: string) {
   return undefined;
 }
 
-/** Convierte un repo + su override en un `Project`. */
-export function toProject(repo: RepoData, config: ProjectsConfig, owner: string): Project {
+/**
+ * Convierte un repo + su override en un `Project` en un idioma.
+ *
+ * Textos (ver `resolveLocalized`):
+ *   title        override (idioma → otro idioma) → nombre del repo formateado
+ *   description  override (idioma → otro idioma) → GitHub → texto neutro del idioma
+ *   upcoming     override (idioma → otro idioma) → null
+ */
+export function toProject(
+  repo: RepoData,
+  config: ProjectsConfig,
+  owner: string,
+  locale: Locale = defaultLocale,
+): Project {
   const id = repoId(repo.owner, repo.name);
   const override = findOverride(config, id, owner) ?? {};
   const featuredIds = config.featured.map((ref) => parseRepoRef(ref, owner));
@@ -184,12 +204,15 @@ export function toProject(repo: RepoData, config: ProjectsConfig, owner: string)
     id,
     owner: repo.owner,
     repo: repo.name,
-    title: override.title?.trim() || prettifyRepoName(repo.name),
-    description: override.description?.trim() || repo.description?.trim() || NEUTRAL_DESCRIPTION,
-    upcoming: override.upcoming?.trim() || null,
+    title: resolveLocalized(override.title, locale) ?? prettifyRepoName(repo.name),
+    description:
+      resolveLocalized(override.description, locale) ?? (repo.description?.trim() || neutralDescription(locale)),
+    upcoming: resolveLocalized(override.upcoming, locale) ?? null,
     repoUrl: repo.htmlUrl,
     demoUrl: override.demo === undefined ? cleanUrl(repo.homepage) : cleanUrl(override.demo),
-    image: override.image ?? null,
+    image: override.image
+      ? { src: override.image.src, alt: resolveLocalized(override.image.alt, locale) ?? '' }
+      : null,
     languages,
     tech,
     filterTech,
@@ -204,9 +227,14 @@ export function toProject(repo: RepoData, config: ProjectsConfig, owner: string)
 
 /**
  * Mezcla repos de la API con la curación y devuelve los proyectos visibles
- * ordenados (destacados → estrellas → último push).
+ * ordenados (destacados → estrellas → último push), con los textos en `locale`.
  */
-export function mergeProjects(repos: RepoData[], config: ProjectsConfig, owner: string): Project[] {
+export function mergeProjects(
+  repos: RepoData[],
+  config: ProjectsConfig,
+  owner: string,
+  locale: Locale = defaultLocale,
+): Project[] {
   const unique = new Map<string, RepoData>();
   for (const repo of repos) {
     const id = repoId(repo.owner, repo.name);
@@ -214,7 +242,7 @@ export function mergeProjects(repos: RepoData[], config: ProjectsConfig, owner: 
   }
   const projects = [...unique.values()]
     .filter((repo) => isRepoVisible(repo, config, owner))
-    .map((repo) => toProject(repo, config, owner));
+    .map((repo) => toProject(repo, config, owner, locale));
   return sortProjects(projects, 'featured');
 }
 
@@ -275,12 +303,18 @@ export function filterProjects(projects: Project[], key: string | null): Project
   return projects.filter((p) => p.filterTech.some((t) => techKey(t) === key));
 }
 
-/** Resuelve los enlaces secundarios de la config a URLs absolutas. */
-export function resolveSecondaryLinks(config: ProjectsConfig, owner: string): SecondaryLink[] {
+/** Resuelve los enlaces secundarios de la config a URLs absolutas, con la etiqueta en `locale`. */
+export function resolveSecondaryLinks(
+  config: ProjectsConfig,
+  owner: string,
+  locale: Locale = defaultLocale,
+): SecondaryLink[] {
   return config.secondaryLinks.flatMap((link) => {
-    if (link.href) return [{ label: link.label, href: link.href }];
+    const label = resolveLocalized(link.label, locale);
+    if (!label) return [];
+    if (link.href) return [{ label, href: link.href }];
     if (!link.repo) return [];
     const [refOwner, refName] = link.repo.includes('/') ? link.repo.split('/') : [owner, link.repo];
-    return [{ label: link.label, href: `https://github.com/${refOwner}/${refName}` }];
+    return [{ label, href: `https://github.com/${refOwner}/${refName}` }];
   });
 }

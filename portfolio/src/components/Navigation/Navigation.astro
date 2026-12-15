@@ -1,27 +1,44 @@
 ---
 /**
  * Navegación fija con efecto glass al hacer scroll, enlace activo
- * (por ruta y, en la home, por sección visible) y menú móvil animado.
+ * (por ruta y, en la home, por sección visible), menú móvil animado y
+ * selector de idioma.
  * Componente estático: el comportamiento es un script pequeño sin React.
  */
 import Icon from '../Icon/Icon';
+import LanguageSwitch from '../LanguageSwitch/LanguageSwitch.astro';
 import { site } from '../../data/site';
+import { getTranslations, localizePath, splitLocaleFromPath, type Locale } from '../../i18n';
 import './Navigation.css';
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+// Ruta sin idioma: '/', '/projects-by-tech', '/contact-form'.
+const { path } = splitLocaleFromPath(Astro.url.pathname);
+const href = (to: string) => localizePath(to, locale);
 
 const links = [
-  { href: '/projects-by-tech', label: 'Proyectos', section: 'proyectos', route: '/projects-by-tech' },
-  { href: '/#stack', label: 'Stack', section: 'stack', route: null },
-  { href: '/#sobre-mi', label: 'Sobre mí', section: 'sobre-mi', route: null },
+  { href: href('/projects-by-tech'), label: t('nav.projects'), section: 'proyectos', route: '/projects-by-tech' },
+  { href: href('/#stack'), label: t('nav.stack'), section: 'stack', route: null },
+  { href: href('/#sobre-mi'), label: t('nav.about'), section: 'sobre-mi', route: null },
 ];
 
 const isContact = path === '/contact-form';
 ---
 
-<header class="nav" data-nav>
-  <nav class="nav__inner container" aria-label="Principal">
-    <a href="/" class="nav__brand" aria-label={`${site.name}, inicio`}>
+<header
+  class="nav"
+  data-nav
+  data-home={path === '/' ? '' : undefined}
+  data-label-open={t('nav.openMenu')}
+  data-label-close={t('nav.closeMenu')}
+>
+  <nav class="nav__inner container" aria-label={t('nav.label')}>
+    <a href={href('/')} class="nav__brand" aria-label={t('nav.homeAria', { name: site.name })}>
       <span class="nav__logo" aria-hidden="true">{site.initials}</span>
       <span class="nav__name">{site.shortName}</span>
     </a>
@@ -44,24 +61,25 @@ const isContact = path === '/contact-form';
     </ul>
 
     <div class="nav__actions">
+      <LanguageSwitch locale={locale} class="nav__lang" />
       <a
         href={site.links.github}
         class="nav__icon-link"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="GitHub (se abre en una pestaña nueva)"
+        aria-label={t('nav.github')}
       >
         <Icon name="github" size={18} />
       </a>
-      <a href="/contact-form" class="btn btn-primary nav__cta" aria-current={isContact ? 'page' : undefined}>
-        Contacto
+      <a href={href('/contact-form')} class="btn btn-primary nav__cta" aria-current={isContact ? 'page' : undefined}>
+        {t('nav.contact')}
       </a>
       <button
         type="button"
         class="nav__toggle"
         aria-expanded="false"
         aria-controls="mobile-menu"
-        aria-label="Abrir menú"
+        aria-label={t('nav.openMenu')}
         data-nav-toggle
       >
         <span class="nav__toggle-bar" aria-hidden="true"></span>
@@ -73,7 +91,11 @@ const isContact = path === '/contact-form';
   <div id="mobile-menu" class="nav__mobile" data-nav-menu hidden>
     <ul class="nav__mobile-links container" role="list">
       {
-        [{ href: '/', label: 'Inicio', route: '/' }, ...links, { href: '/contact-form', label: 'Contacto', route: '/contact-form' }].map(
+        [
+          { href: href('/'), label: t('nav.home'), route: '/' },
+          ...links,
+          { href: href('/contact-form'), label: t('nav.contact'), route: '/contact-form' },
+        ].map(
           (link, index) => (
             <li style={`--i: ${index}`}>
               <a href={link.href} class="nav__mobile-link" aria-current={link.route === path ? 'page' : undefined}>
@@ -85,9 +107,10 @@ const isContact = path === '/contact-form';
         )
       }
     </ul>
-    <p class="nav__mobile-foot container">
+    <div class="nav__mobile-foot container">
+      <LanguageSwitch locale={locale} size="lg" />
       <a href={site.links.email} class="link link-muted">{site.email}</a>
-    </p>
+    </div>
   </div>
 </header>
 
@@ -105,7 +128,7 @@ const isContact = path === '/contact-form';
     // Menú móvil
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      toggle.setAttribute('aria-label', (open ? nav.dataset.labelClose : nav.dataset.labelOpen) ?? '');
       nav.classList.toggle('is-open', open);
       document.documentElement.classList.toggle('nav-open', open);
       if (open) {
@@ -140,7 +163,8 @@ const isContact = path === '/contact-form';
       .map((link) => document.getElementById(link.dataset.section ?? ''))
       .filter((s): s is HTMLElement => s !== null);
 
-    if (location.pathname === '/' && sections.length && 'IntersectionObserver' in window) {
+    // `data-home`: home en cualquier idioma ('/' o '/en/').
+    if (nav.hasAttribute('data-home') && sections.length && 'IntersectionObserver' in window) {
       const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {

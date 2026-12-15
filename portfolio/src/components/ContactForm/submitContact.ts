@@ -10,7 +10,13 @@
  *
  * Sin endpoint, el formulario abre el cliente de correo (mailto:) con el
  * mensaje ya escrito, así nunca se pierde un contacto.
+ *
+ * Los mensajes que ve el visitante salen de los diccionarios (`form.*`) en
+ * el idioma de la página. El asunto que te llega a ti sigue en español y
+ * lleva [EN] si el mensaje viene de la versión en inglés.
  */
+
+import { defaultLocale, getTranslations, type Locale } from '../../i18n';
 
 export interface ContactData {
   name: string;
@@ -23,6 +29,8 @@ export interface ContactData {
 export interface ContactConfig {
   endpoint?: string;
   accessKey?: string;
+  /** Idioma de los mensajes de error. Por defecto, español. */
+  locale?: Locale;
   fetchImpl?: typeof fetch;
 }
 
@@ -33,11 +41,12 @@ export type ContactErrors = Partial<Record<'name' | 'email' | 'message', string>
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Validación de cliente. Devuelve un objeto vacío si todo es correcto. */
-export function validateContact(data: ContactData): ContactErrors {
+export function validateContact(data: ContactData, locale: Locale = defaultLocale): ContactErrors {
+  const t = getTranslations(locale);
   const errors: ContactErrors = {};
-  if (data.name.trim().length < 2) errors.name = 'Escribe tu nombre.';
-  if (!EMAIL_RE.test(data.email.trim())) errors.email = 'Introduce un email válido, p. ej. nombre@empresa.com.';
-  if (data.message.trim().length < 10) errors.message = 'Cuéntame un poco más (mínimo 10 caracteres).';
+  if (data.name.trim().length < 2) errors.name = t('form.error.name');
+  if (!EMAIL_RE.test(data.email.trim())) errors.email = t('form.error.email');
+  if (data.message.trim().length < 10) errors.message = t('form.error.message');
   return errors;
 }
 
@@ -46,21 +55,25 @@ export function isContactConfigured(config: ContactConfig): boolean {
 }
 
 /** URL mailto: con asunto y cuerpo, para el modo sin servicio configurado. */
-export function buildMailto(to: string, data: ContactData): string {
-  const subject = `Contacto desde el portfolio: ${data.name.trim()}`;
+export function buildMailto(to: string, data: ContactData, locale: Locale = defaultLocale): string {
+  const subject = getTranslations(locale)('form.mailtoSubject', { name: data.name.trim() });
   const body = `${data.message.trim()}\n\n— ${data.name.trim()} (${data.email.trim()})`;
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 /** Envía el mensaje. Nunca lanza: devuelve `{ ok: false, error }` si algo falla. */
 export async function submitContact(data: ContactData, config: ContactConfig): Promise<SubmitResult> {
+  const locale = config.locale ?? defaultLocale;
+  const t = getTranslations(locale);
   const endpoint = config.endpoint?.trim();
-  if (!endpoint) return { ok: false, error: 'El formulario no está configurado.' };
+  if (!endpoint) return { ok: false, error: t('form.error.notConfigured') };
 
   // Bot detectado: se simula éxito sin enviar nada.
   if (data.company) return { ok: true };
 
-  const subject = `Nuevo mensaje de ${data.name.trim()} desde el portfolio`;
+  // Asunto del email que recibes tú: en español, con el idioma si no es el por defecto.
+  const languageTag = locale === defaultLocale ? '' : ` [${locale.toUpperCase()}]`;
+  const subject = `Nuevo mensaje de ${data.name.trim()} desde el portfolio${languageTag}`;
   const payload: Record<string, string> = {
     name: data.name.trim(),
     email: data.email.trim(),
@@ -90,10 +103,10 @@ export async function submitContact(data: ContactData, config: ContactConfig): P
 
     if (!res.ok || json?.success === false) {
       const detail = json?.errors?.[0]?.message ?? json?.message;
-      return { ok: false, error: detail || `El servidor respondió con un error (${res.status}).` };
+      return { ok: false, error: detail || t('form.error.server', { status: res.status }) };
     }
     return { ok: true };
   } catch {
-    return { ok: false, error: 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.' };
+    return { ok: false, error: t('form.error.network') };
   }
 }

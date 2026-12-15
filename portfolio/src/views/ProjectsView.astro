@@ -1,0 +1,39 @@
+---
+/**
+ * Página de proyectos (explorador con filtros). Plantilla única para todos
+ * los idiomas: `src/pages/projects-by-tech.astro` (es) y
+ * `src/pages/[locale]/projects-by-tech.astro` (en…).
+ */
+import Layout from '../layouts/Layout.astro';
+import AnimatedTitle from '../components/AnimatedTitle/AnimatedTitle';
+import ProjectsByTech from '../components/ProjectsByTech/ProjectsByTech';
+import { getProjectsData } from '../data/loadProjects';
+import { collectTechs } from '../data/projects';
+import { getTranslations, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+
+// Misma fuente de datos que la home: GitHub en build + curación.
+const { projects, secondaryLinks, loadedAt } = await getProjectsData(locale);
+const techCount = collectTechs(projects).length;
+---
+
+<Layout locale={locale} title={t('meta.projects.title')} description={t('meta.projects.description')}>
+  <AnimatedTitle
+    eyebrow={t('projectsPage.eyebrow')}
+    title={t('projectsPage.title')}
+    highlight={t('projectsPage.highlight')}
+    subtitle={t('projectsPage.subtitle')}
+  >
+    <p class="eyebrow">
+      {t.plural('explorer.count', projects.length)} · {t.plural('projectsPage.techCount', techCount)}
+    </p>
+  </AnimatedTitle>
+
+  <ProjectsByTech client:idle projects={projects} locale={locale} now={loadedAt} secondaryLinks={secondaryLinks} />
+</Layout>

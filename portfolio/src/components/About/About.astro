@@ -6,41 +6,41 @@
  */
 import { Image } from 'astro:assets';
 import photo from '../../assets/guillem.jpg';
+import Emphasis from '../Emphasis/Emphasis';
 import VideoPresentation from '../VideoPresentation/VideoPresentation.astro';
 import { site } from '../../data/site';
+import { getTranslations, type Locale } from '../../i18n';
 import './About.css';
 
-const facts = [
-  { label: 'Formación', value: 'Desarrollo de Aplicaciones Web (DAW)' },
-  { label: 'Enfoque', value: 'Producto completo: interfaz, API y datos' },
-  { label: 'Ahora mismo', value: 'Construyendo League Copilot, un coach con LLMs' },
-];
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+
+const facts = (['education', 'focus', 'now'] as const).map((id) => ({
+  label: t(`about.fact.${id}.label`),
+  value: t(`about.fact.${id}.value`),
+}));
 ---
 
 <section id="sobre-mi" class="section about" aria-labelledby="about-title">
   <div class="container">
     <div class="about__bento" data-reveal-group>
       <article class="about__tile about__bio" data-reveal>
-        <p class="eyebrow"><span class="eyebrow-index">03</span> Sobre mí</p>
-        <h2 id="about-title" class="section-title">De la idea <em>al despliegue</em></h2>
+        <p class="eyebrow"><span class="eyebrow-index">03</span> {t('about.eyebrow')}</p>
+        <h2 id="about-title" class="section-title"><Emphasis text={t('about.title')} /></h2>
         <div class="about__text">
-          <p>
-            Soy {site.name}, desarrollador full stack con formación en Desarrollo de Aplicaciones Web. Me gusta
-            llevar un producto de principio a fin: interfaces claras con React y TypeScript, lógica de negocio y APIs
-            con Spring Boot o Django, y datos bien modelados en MySQL.
-          </p>
-          <p>
-            Cuido lo que no se ve: tipado estricto, tests y CI que permiten cambiar el código sin miedo. Sigo
-            aprendiendo cada día, y mis proyectos más recientes exploran cómo integrar modelos de lenguaje en
-            herramientas útiles.
-          </p>
+          <p>{t('about.p1', { name: site.name })}</p>
+          <p>{t('about.p2')}</p>
         </div>
       </article>
 
       <figure class="about__tile about__photo" data-reveal>
         <Image
           src={photo}
-          alt={`Retrato de ${site.name}`}
+          alt={t('about.photoAlt', { name: site.name })}
           widths={[320, 480, 640]}
           sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
           format="webp"
@@ -49,7 +49,7 @@ const facts = [
         />
         <figcaption>
           <span>{site.name}</span>
-          <span class="about__photo-role">{site.role}</span>
+          <span class="about__photo-role">{site.role[locale]}</span>
         </figcaption>
       </figure>
 
@@ -63,7 +63,7 @@ const facts = [
       }
 
       <div class="about__tile about__video" data-reveal>
-        <VideoPresentation />
+        <VideoPresentation locale={locale} />
       </div>
     </div>
   </div>

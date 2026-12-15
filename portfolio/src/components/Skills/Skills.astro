@@ -4,8 +4,17 @@
  * pausa al pasar el ratón) y un resumen por categorías debajo.
  * Con movimiento reducido, las filas dejan de moverse y se ajustan.
  */
+import Emphasis from '../Emphasis/Emphasis';
 import { stackGroups, stackItems } from '../../data/stack';
+import { getTranslations, type Locale } from '../../i18n';
 import './Skills.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
 
 const half = Math.ceil(stackItems.length / 2);
 const rows = [stackItems.slice(0, half), stackItems.slice(half)];
@@ -14,11 +23,9 @@ const rows = [stackItems.slice(0, half), stackItems.slice(half)];
 <section id="stack" class="section skills" aria-labelledby="stack-title">
   <div class="container">
     <header class="section-header" data-reveal>
-      <p class="eyebrow"><span class="eyebrow-index">02</span> Stack</p>
-      <h2 id="stack-title" class="section-title">Herramientas con las que <em>construyo</em></h2>
-      <p class="section-lead">
-        Tecnologías que he usado en proyectos reales y durante mi formación, del frontend a la base de datos.
-      </p>
+      <p class="eyebrow"><span class="eyebrow-index">02</span> {t('stack.eyebrow')}</p>
+      <h2 id="stack-title" class="section-title"><Emphasis text={t('stack.title')} /></h2>
+      <p class="section-lead">{t('stack.lead')}</p>
     </header>
   </div>
 
@@ -51,7 +58,7 @@ const rows = [stackItems.slice(0, half), stackItems.slice(half)];
           <div class="skills__group" data-reveal>
             <dt>
               <span class="skills__group-index">0{index + 1}</span>
-              {group.title}
+              {t(`stack.group.${group.id}`)}
             </dt>
             <dd>{group.items.map((i) => i.name).join(' · ')}</dd>
           </div>

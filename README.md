@@ -1,6 +1,6 @@
 # Portfolio · Guillem Riera Padilla
 
-Portfolio personal construido con **Astro 5 + React 18 (islands)** y CSS plano por componente. Es estático, rápido y accesible, y la lista de proyectos se genera sola desde GitHub en cada build.
+Portfolio personal construido con **Astro 5 + React 18 (islands)** y CSS plano por componente. Es estático, rápido y accesible, está en **español e inglés**, y la lista de proyectos se genera sola desde GitHub en cada build.
 
 ## Stack
 
@@ -30,20 +30,26 @@ Copia `portfolio/.env.example` como `portfolio/.env` si quieres configurar las v
 portfolio/
 ├─ src/
 │  ├─ data/
-│  │  ├─ site.ts                  ← nombre, rol, usuario de GitHub, redes y email (fuente única)
+│  │  ├─ site.ts                  ← nombre, rol (por idioma), usuario de GitHub, redes y email (fuente única)
 │  │  ├─ projects.config.ts       ← CURACIÓN de proyectos (destacados, ocultos, textos…)
 │  │  ├─ projects.fallback.json   ← snapshot de respaldo si la API falla
 │  │  ├─ github.ts                ← cliente de la API de GitHub (build time)
 │  │  ├─ projects.ts              ← mezcla, visibilidad, orden y filtro (puro, testeado)
 │  │  ├─ loadProjects.ts          ← punto de entrada para las páginas (API → snapshot)
 │  │  └─ stack.ts                 ← tecnologías de la sección Stack (Simple Icons)
+│  ├─ i18n/
+│  │  ├─ config.ts                ← idiomas, idioma por defecto y metadatos (hreflang, og:locale)
+│  │  ├─ es.ts / en.ts            ← diccionarios tipados (en.ts tiene que tener las claves de es.ts)
+│  │  └─ index.ts                 ← getTranslations, rutas por idioma, selector y textos localizados
 │  ├─ components/                 ← un directorio por componente, con su CSS
-│  ├─ layouts/Layout.astro        ← SEO, Open Graph, fuentes, nav y footer
-│  ├─ pages/                      ← index, projects-by-tech, contact-form
+│  ├─ layouts/Layout.astro        ← SEO (canonical, hreflang, og:locale), fuentes, nav y footer
+│  ├─ views/                      ← plantilla de cada página, compartida por todos los idiomas
+│  ├─ pages/                      ← index, projects-by-tech, contact-form (es) y [locale]/ (en)
 │  ├─ scripts/                    ← reveal al hacer scroll y spotlight del cursor
 │  └─ styles/index.css            ← tokens y utilidades globales
 ├─ scripts/snapshot.ts            ← regenera projects.fallback.json
-└─ public/                        ← favicon, og.png, robots.txt
+├─ scripts/og/og.html             ← plantilla de og.png / og-en.png
+└─ public/                        ← favicon, og.png, og-en.png, robots.txt
 ```
 
 ## Proyectos desde GitHub
@@ -63,7 +69,7 @@ Si la API falla (sin red, rate limit, timeout…), el build usa `src/data/projec
 | `featured`      | Repos destacados, en orden. Van primero y en tarjeta grande.                        |
 | `hidden`        | Repos que no se muestran nunca.                                                    |
 | `extra`         | Repos de otras cuentas (`owner/repo`) en los que has colaborado → badge «Colaboración». |
-| `overrides`     | Por repo: `title`, `description`, `upcoming`, `image`, `demo`, `tech`, `status`.   |
+| `overrides`     | Por repo: `title`, `description`, `upcoming`, `image`, `demo`, `tech`, `status`. Los textos aceptan `'texto'` o `{ es, en }`. |
 | `requireTopic`  | Alternativa a `hidden`: con `'portfolio'`, solo salen repos con ese topic.          |
 | `secondaryLinks`| Enlaces secundarios bajo la lista (p. ej. «Prácticas del ciclo DAW»).              |
 | `ignoredTech`   | Tecnologías que no aparecen como chip de filtro.                                   |
@@ -88,6 +94,38 @@ Si la API falla (sin red, rate limit, timeout…), el build usa `src/data/projec
 1. Vercel → tu proyecto → **Settings → Git → Deploy Hooks**. Nombre: `rebuild-diario`, rama: `main` → **Create Hook** y copia la URL.
 2. GitHub → este repo → **Settings → Secrets and variables → Actions → New repository secret**. Nombre: `VERCEL_DEPLOY_HOOK`, valor: la URL.
 3. Pruébalo en **Actions → Rebuild diario en Vercel → Run workflow**.
+
+## Idiomas (español / inglés)
+
+Se usa el i18n routing nativo de Astro, sin estado global en cliente. El español está en la raíz, sin prefijo, y el inglés en `/en/`:
+
+| Español             | Inglés                 |
+| ------------------- | ---------------------- |
+| `/`                 | `/en/`                 |
+| `/projects-by-tech` | `/en/projects-by-tech` |
+| `/contact-form`     | `/en/contact-form`     |
+
+- Cada página tiene una sola plantilla en `src/views/`. `src/pages/*.astro` la pinta en español y `src/pages/[locale]/*.astro` (con `getStaticPaths`) en el resto de idiomas.
+- El idioma llega a cada componente como prop `locale`, también a las islas de React. Los textos se piden con `getTranslations(locale)`:
+  ```ts
+  const t = getTranslations(locale);
+  t('nav.projects');                         // 'Proyectos' | 'Projects'
+  t('card.updated', { time });               // variables entre llaves
+  t.plural('explorer.count', n);             // claves .one / .other
+  ```
+  En los titulares, la parte en cursiva serif va entre asteriscos (`'Trabajo *seleccionado*'`) y se pinta con `<Emphasis />`.
+- El selector «ES / EN» de la navegación es un enlace normal a la misma página en el otro idioma. En la página de proyectos, la isla del explorador le añade `?tech` y `?orden`. No hay redirección automática por idioma.
+- SEO por idioma: `<html lang>`, title y description, canonical, `hreflang` (es, en y x-default), `og:locale` + alternate, `og.png` / `og-en.png`, JSON-LD y sitemap con `xhtml:link`.
+
+**Añadir un texto:** añade la clave a `src/i18n/es.ts` y TypeScript te pedirá la misma clave en `en.ts`. Úsala con `t('tu.clave')`.
+
+**Añadir un idioma (p. ej. catalán):**
+1. `src/i18n/config.ts`: añade `'ca'` a `locales` y sus datos a `localeMeta`.
+2. Crea `src/i18n/ca.ts` con `export const ca: Messages = { … }` y regístralo en `dictionaries` (`src/i18n/index.ts`).
+3. `site.ts` (`role`, `description`) te pedirá el texto nuevo. Si quieres, añade textos `ca` a los overrides de `projects.config.ts` (si no, se usa el respaldo).
+4. Crea `public/og-ca.png` desde `scripts/og/og.html` y añádelo a `OG_IMAGES` en `Layout.astro`.
+
+No hace falta crear páginas: `[locale]` genera `/ca/…`, y el selector, el sitemap y los `hreflang` lo incluyen solos.
 
 ## Formulario de contacto
 

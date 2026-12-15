@@ -18,7 +18,7 @@ describe('ProjectCard component', () => {
   });
 
   it('renders project card content', () => {
-    render(<ProjectCard project={project} now={NOW} />);
+    render(<ProjectCard project={project} locale="es" now={NOW} />);
 
     expect(screen.getByRole('heading', { name: 'Test Project' })).toBeInTheDocument();
     expect(screen.getByText('Project description')).toBeInTheDocument();
@@ -31,7 +31,7 @@ describe('ProjectCard component', () => {
   });
 
   it('shows languages with percentages and the last update', () => {
-    render(<ProjectCard project={project} now={NOW} />);
+    render(<ProjectCard project={project} locale="es" now={NOW} />);
 
     expect(screen.getByRole('img', { name: 'Lenguajes: TypeScript 85%, CSS 15%' })).toBeInTheDocument();
     expect(screen.getByText(/Actualizado hace 2 semanas/)).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe('ProjectCard component', () => {
     render(
       <ProjectCard
         project={{ ...project, demoUrl: 'https://demo.dev', status: 'en-desarrollo', collaboration: true, stars: 3 }}
-        now={NOW}
+        locale="es" now={NOW}
         variant="featured"
       />,
     );
@@ -54,7 +54,7 @@ describe('ProjectCard component', () => {
   });
 
   it('does not render demo link or badges when absent', () => {
-    render(<ProjectCard project={project} now={NOW} />);
+    render(<ProjectCard project={project} locale="es" now={NOW} />);
 
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.queryByText('En desarrollo')).not.toBeInTheDocument();
@@ -62,7 +62,35 @@ describe('ProjectCard component', () => {
   });
 
   it('collapses extra tags into a +N indicator', () => {
-    render(<ProjectCard project={{ ...project, tech: ['A', 'B', 'C', 'D'] }} now={NOW} maxTags={2} />);
+    render(<ProjectCard project={{ ...project, tech: ['A', 'B', 'C', 'D'] }} locale="es" now={NOW} maxTags={2} />);
     expect(screen.getByText('+2')).toBeInTheDocument();
+  });
+});
+
+describe('ProjectCard in English', () => {
+  const project = makeProject({
+    title: 'Test Project',
+    tech: ['A', 'B', 'C'],
+    languages: [{ name: 'TypeScript', percent: 100 }],
+    pushedAt: '2026-12-01T12:00:00Z',
+    stars: 1,
+    status: 'en-desarrollo',
+    collaboration: true,
+    upcoming: 'draft assistant.',
+  });
+
+  it('translates badges, labels and the relative date', () => {
+    render(<ProjectCard project={project} locale="en" now={NOW} maxTags={2} />);
+
+    expect(screen.getByText('In progress')).toBeInTheDocument();
+    expect(screen.getByText('Collaboration')).toBeInTheDocument();
+    expect(screen.getByText('Coming soon')).toBeInTheDocument();
+    expect(screen.getByText(/Updated 2 weeks ago/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Languages: TypeScript 100%' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Technologies' })).toBeInTheDocument();
+    expect(screen.getByText('+1')).toHaveAttribute('aria-label', 'and 1 more: C');
+    expect(screen.getByText('star')).toHaveClass('visually-hidden');
+    expect(screen.getByRole('link', { name: /code for test project on github/i })).toBeInTheDocument();
+    expect(screen.getByText(/Updated/).closest('time')).toHaveAttribute('title', 'December 1, 2026');
   });
 });

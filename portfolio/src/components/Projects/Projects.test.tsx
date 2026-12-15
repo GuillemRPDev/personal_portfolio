@@ -12,7 +12,7 @@ describe('Projects section', () => {
   ];
 
   it('renders the title and one card per project', () => {
-    render(<Projects projects={projects} now={NOW} />);
+    render(<Projects projects={projects} locale="es" now={NOW} />);
 
     expect(screen.getByRole('heading', { level: 2, name: /trabajo seleccionado/i })).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(3);
@@ -22,7 +22,7 @@ describe('Projects section', () => {
   });
 
   it('limits the number of non featured projects', () => {
-    render(<Projects projects={projects} now={NOW} maxOthers={0} />);
+    render(<Projects projects={projects} locale="es" now={NOW} maxOthers={0} />);
     expect(screen.getAllByRole('article')).toHaveLength(2);
   });
 
@@ -30,7 +30,7 @@ describe('Projects section', () => {
     render(
       <Projects
         projects={projects}
-        now={NOW}
+        locale="es" now={NOW}
         secondaryLinks={[{ label: 'Prácticas del ciclo DAW', href: 'https://github.com/x/DAW2' }]}
       />,
     );
@@ -44,5 +44,15 @@ describe('Projects section', () => {
       'href',
       'https://github.com/x/DAW2',
     );
+  });
+});
+
+describe('Projects section in English', () => {
+  it('translates the heading and links to the English project list', () => {
+    render(<Projects projects={[makeProject({ title: 'Alpha', featured: true, featuredRank: 0 })]} locale="en" now={NOW} />);
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'Selected work' });
+    expect(heading.querySelector('em')).toHaveTextContent('work');
+    expect(screen.getByRole('link', { name: /view all projects/i })).toHaveAttribute('href', '/en/projects-by-tech');
   });
 });

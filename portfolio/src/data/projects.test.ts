@@ -1,19 +1,20 @@
 import {
-  NEUTRAL_DESCRIPTION,
   collectTechs,
   filterProjects,
   isRepoVisible,
   mergeProjects,
+  neutralDescription,
   parseRepoRef,
   prettifyRepoName,
   resolveSecondaryLinks,
   sortProjects,
   techKey,
+  toProject,
   topLanguages,
 } from './projects';
 import { projectsConfig } from './projects.config';
 import fallback from './projects.fallback.json';
-import type { RepoData } from './types';
+import type { ProjectOverride, RepoData } from './types';
 import { OWNER, makeConfig, makeProject, makeRepo } from '../test/fixtures';
 
 describe('helpers', () => {
@@ -121,7 +122,7 @@ describe('mergeProjects', () => {
 
   it('descripción: override → GitHub → texto neutro (nunca vacía)', () => {
     expect(projects.find((p) => p.repo === 'old')?.description).toBe('Desc de GitHub');
-    expect(projects.find((p) => p.repo === 'popular')?.description).toBe(NEUTRAL_DESCRIPTION);
+    expect(projects.find((p) => p.repo === 'popular')?.description).toBe(neutralDescription('es'));
   });
 
   it('marca como colaboración los repos de otras cuentas', () => {
@@ -237,7 +238,7 @@ describe('configuración real + snapshot', () => {
 
   it('PCF Report Builder tiene descripción y demo', () => {
     const pcf = projects[1];
-    expect(pcf.description).not.toBe(NEUTRAL_DESCRIPTION);
+    expect(pcf.description).not.toBe(neutralDescription('es'));
     expect(pcf.demoUrl).toBe('https://pcf-report-builder.vercel.app');
   });
 
@@ -248,5 +249,68 @@ describe('configuración real + snapshot', () => {
 
   it('no queda ninguna referencia a la cuenta antigua', () => {
     expect(JSON.stringify(projects)).not.toMatch(/AwAGratis/i);
+  });
+});
+
+describe('textos de proyecto por idioma', () => {
+  const repo = makeRepo({ name: 'app', description: 'GitHub description (not translated)' });
+  const project = (override: ProjectOverride, locale: 'es' | 'en', repoData = repo) =>
+    toProject(repoData, makeConfig({ overrides: { app: override } }), OWNER, locale);
+
+  it('1. usa el override en el idioma pedido', () => {
+    const override = { title: { es: 'Aplicación', en: 'App' }, description: { es: 'Descripción', en: 'Description' } };
+    expect(project(override, 'es')).toMatchObject({ title: 'Aplicación', description: 'Descripción' });
+    expect(project(override, 'en')).toMatchObject({ title: 'App', description: 'Description' });
+  });
+
+  it('2. si falta ese idioma, usa el override en el otro idioma', () => {
+    expect(project({ description: { es: 'Solo en español' } }, 'en').description).toBe('Solo en español');
+    expect(project({ description: { en: 'English only' } }, 'es').description).toBe('English only');
+    // Un texto vacío cuenta como ausente
+    expect(project({ description: { en: '  ', es: 'Respaldo' } }, 'en').description).toBe('Respaldo');
+  });
+
+  it('3. sin override, usa la descripción de GitHub tal cual (no se traduce)', () => {
+    expect(project({}, 'en').description).toBe('GitHub description (not translated)');
+    expect(project({}, 'es').description).toBe('GitHub description (not translated)');
+  });
+
+  it('4. sin override ni descripción de GitHub, usa el texto neutro del idioma pedido', () => {
+    const bare = makeRepo({ name: 'app', description: null });
+    expect(project({}, 'es', bare).description).toBe(neutralDescription('es'));
+    expect(project({}, 'en', bare).description).toBe(neutralDescription('en'));
+    expect(neutralDescription('en')).toMatch(/^Project published on GitHub/);
+  });
+
+  it('un string simple vale para todos los idiomas (compatibilidad)', () => {
+    const override = { title: 'League Copilot', description: 'Texto único', upcoming: 'algo nuevo.' };
+    expect(project(override, 'en')).toMatchObject({ title: 'League Copilot', description: 'Texto único', upcoming: 'algo nuevo.' });
+  });
+
+  it('título → nombre del repo formateado y upcoming → null si no hay override', () => {
+    expect(project({}, 'en')).toMatchObject({ title: 'App', upcoming: null });
+    expect(project({ upcoming: { es: 'pronto.' } }, 'en').upcoming).toBe('pronto.');
+  });
+
+  it('el alt de la captura y la etiqueta de los enlaces secundarios también se resuelven por idioma', () => {
+    const image = { src: '/projects/app.webp', alt: { es: 'Captura', en: 'Screenshot' } };
+    expect(project({ image }, 'en').image).toEqual({ src: '/projects/app.webp', alt: 'Screenshot' });
+    const config = makeConfig({ secondaryLinks: [{ label: { es: 'Prácticas', en: 'Coursework' }, repo: 'DAW2' }] });
+    expect(resolveSecondaryLinks(config, OWNER, 'en')[0].label).toBe('Coursework');
+    expect(resolveSecondaryLinks(config, OWNER, 'es')[0].label).toBe('Prácticas');
+  });
+
+  it('configuración real: cada destacado tiene descripción propia en los dos idiomas', () => {
+    const repos = fallback.repos as unknown as RepoData[];
+    const es = mergeProjects(repos, projectsConfig, OWNER, 'es').slice(0, 4);
+    const en = mergeProjects(repos, projectsConfig, OWNER, 'en').slice(0, 4);
+    expect(en.map((p) => p.title)).toEqual(es.map((p) => p.title));
+    en.forEach((p, i) => {
+      expect(p.description).not.toBe(es[i].description);
+      expect(p.description).not.toBe(neutralDescription('en'));
+    });
+    // Tampoco en inglés se anuncian funcionalidades sin terminar en la descripción
+    expect(en[0].description).not.toMatch(/RAG|draft/i);
+    expect(en[0].upcoming).toMatch(/draft/i);
   });
 });

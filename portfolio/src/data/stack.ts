@@ -4,6 +4,9 @@
  *
  * Para añadir una tecnología: importa su icono (`si` + nombre) y añádela
  * a la categoría que toque.
+ *
+ * Los nombres de las tecnologías no se traducen. El de cada categoría sale
+ * de los diccionarios: clave `stack.group.<id>` en `src/i18n/es.ts` y `en.ts`.
  */
 import {
   siCss,
@@ -31,8 +34,11 @@ export interface StackItem {
   path: string;
 }
 
+/** Categorías. Cada una necesita su clave `stack.group.<id>` en los diccionarios. */
+export type StackGroupId = 'frontend' | 'backend' | 'data' | 'quality';
+
 export interface StackGroup {
-  title: string;
+  id: StackGroupId;
   items: StackItem[];
 }
 
@@ -40,7 +46,7 @@ const item = (name: string, icon: { path: string }): StackItem => ({ name, path:
 
 export const stackGroups: StackGroup[] = [
   {
-    title: 'Frontend',
+    id: 'frontend',
     items: [
       item('React', siReact),
       item('TypeScript', siTypescript),
@@ -52,7 +58,7 @@ export const stackGroups: StackGroup[] = [
     ],
   },
   {
-    title: 'Backend',
+    id: 'backend',
     items: [
       item('Spring Boot', siSpringboot),
       item('Kotlin', siKotlin),
@@ -62,11 +68,11 @@ export const stackGroups: StackGroup[] = [
     ],
   },
   {
-    title: 'Datos',
+    id: 'data',
     items: [item('MySQL', siMysql), item('Pandas', siPandas)],
   },
   {
-    title: 'Calidad y entrega',
+    id: 'quality',
     items: [item('Docker', siDocker), item('Jest', siJest), item('GitHub Actions', siGithubactions)],
   },
 ];

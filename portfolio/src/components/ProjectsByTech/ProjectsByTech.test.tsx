@@ -25,7 +25,7 @@ describe('ProjectsByTech', () => {
 
   it('restores filter and sort from the URL', () => {
     window.history.replaceState(null, '', '/?tech=python&orden=recientes');
-    render(<ProjectsByTech projects={projects} now={NOW} />);
+    render(<ProjectsByTech projects={projects} locale="es" now={NOW} />);
 
     expect(screen.getByRole('button', { name: /python/i })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('combobox', { name: /ordenar por/i })).toHaveValue('recent');
@@ -33,7 +33,7 @@ describe('ProjectsByTech', () => {
   });
 
   it('builds filter chips from the projects technologies', () => {
-    render(<ProjectsByTech projects={projects} now={NOW} />);
+    render(<ProjectsByTech projects={projects} locale="es" now={NOW} />);
 
     const group = screen.getByRole('group', { name: /filtrar por tecnología/i });
     expect(group).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe('ProjectsByTech', () => {
   });
 
   it('filters the grid by technology and announces the result', () => {
-    render(<ProjectsByTech projects={projects} now={NOW} />);
+    render(<ProjectsByTech projects={projects} locale="es" now={NOW} />);
 
     fireEvent.click(screen.getByRole('button', { name: /typescript/i }));
 
@@ -57,7 +57,7 @@ describe('ProjectsByTech', () => {
   });
 
   it('sorts by featured, recent and stars', () => {
-    render(<ProjectsByTech projects={projects} now={NOW} />);
+    render(<ProjectsByTech projects={projects} locale="es" now={NOW} />);
     const select = screen.getByRole('combobox', { name: /ordenar por/i });
 
     expect(titles()).toEqual(['League', 'Cuina', 'PCF']);
@@ -70,7 +70,7 @@ describe('ProjectsByTech', () => {
   });
 
   it('makes the active sort visible in the status and on the cards', () => {
-    const { container } = render(<ProjectsByTech projects={projects} now={NOW} />);
+    const { container } = render(<ProjectsByTech projects={projects} locale="es" now={NOW} />);
     const select = screen.getByRole('combobox', { name: /ordenar por/i });
 
     expect(screen.getByRole('status')).toHaveTextContent('destacados primero');
@@ -90,10 +90,46 @@ describe('ProjectsByTech', () => {
     render(
       <ProjectsByTech
         projects={projects}
-        now={NOW}
+        locale="es" now={NOW}
         secondaryLinks={[{ label: 'Prácticas del ciclo DAW', href: 'https://github.com/x/DAW2' }]}
       />,
     );
     expect(screen.getByRole('link', { name: /prácticas del ciclo daw/i })).toBeInTheDocument();
+  });
+});
+
+describe('ProjectsByTech in English', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/en/projects-by-tech'));
+  afterEach(() => document.body.replaceChildren());
+
+  it('translates chips, sorting and the status text', () => {
+    render(<ProjectsByTech projects={projects} locale="en" now={NOW} />);
+
+    expect(screen.getByRole('group', { name: 'Filter by technology' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^all/i })).toHaveAttribute('aria-pressed', 'true');
+    const select = screen.getByRole('combobox', { name: 'Sort by' });
+    expect(screen.getByRole('option', { name: 'Most recent' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /typescript/i }));
+    expect(screen.getByRole('status')).toHaveTextContent('2 projects with TypeScript · featured first');
+
+    fireEvent.change(select, { target: { value: 'stars' } });
+    expect(screen.getByRole('status')).toHaveTextContent('most stars first');
+  });
+
+  it('keeps ?tech and ?orden in the language switch links', () => {
+    // Enlaces del selector tal como los pinta LanguageSwitch.astro
+    const nav = document.createElement('nav');
+    nav.innerHTML =
+      '<a data-lang-link="es" href="/projects-by-tech">ES</a><a data-lang-link="en" href="/en/projects-by-tech">EN</a>';
+    document.body.append(nav);
+
+    render(<ProjectsByTech projects={projects} locale="en" now={NOW} />);
+    fireEvent.click(screen.getByRole('button', { name: /python/i }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: 'recent' } });
+
+    expect(window.location.search).toBe('?tech=python&orden=recientes');
+    expect(nav.querySelector('[data-lang-link="es"]')).toHaveAttribute('href', '/projects-by-tech?tech=python&orden=recientes');
+    expect(nav.querySelector('[data-lang-link="en"]')).toHaveAttribute('href', '/en/projects-by-tech?tech=python&orden=recientes');
   });
 });

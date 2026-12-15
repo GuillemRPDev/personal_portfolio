@@ -3,8 +3,12 @@
  *
  * RepoData   → datos normalizados de la API de GitHub (o del snapshot).
  * ProjectsConfig / ProjectOverride → curación manual (projects.config.ts).
- * Project    → resultado final que consumen los componentes.
+ * Project    → resultado final que consumen los componentes (ya en un idioma).
  */
+
+import type { Localized } from '../i18n';
+
+export type { Localized } from '../i18n';
 
 /** Repo normalizado desde la API de GitHub. Es también el formato del snapshot. */
 export interface RepoData {
@@ -38,16 +42,27 @@ export interface ProjectImage {
   alt: string;
 }
 
-/** Ajustes manuales por repo. Todo es opcional: lo que no pongas sale de GitHub. */
+/** Captura tal como se escribe en la config: el `alt` puede ir por idioma. */
+export interface ProjectImageConfig {
+  src: string;
+  alt: Localized;
+}
+
+/**
+ * Ajustes manuales por repo. Todo es opcional: lo que no pongas sale de GitHub.
+ *
+ * Los textos son `Localized`: un string simple (vale para todos los idiomas)
+ * o un objeto por idioma `{ es: '…', en: '…' }`.
+ */
 export interface ProjectOverride {
   /** Título bonito. Por defecto, el nombre del repo formateado. */
-  title?: string;
-  /** Descripción en español. Manda sobre la de GitHub. */
-  description?: string;
+  title?: Localized;
+  /** Descripción. Manda sobre la de GitHub. */
+  description?: Localized;
   /** Línea opcional de «Próximamente» (funcionalidades aún no terminadas). */
-  upcoming?: string;
+  upcoming?: Localized;
   /** Captura del proyecto. Sin imagen se muestra un placeholder elegante. */
-  image?: ProjectImage;
+  image?: ProjectImageConfig;
   /** URL de la demo. `null` oculta la `homepage` de GitHub. */
   demo?: string | null;
   /** Tecnologías que se muestran como tags y alimentan el filtro. */
@@ -58,7 +73,7 @@ export interface ProjectOverride {
 
 /** Enlace secundario en config: a un repo ('repo' u 'owner/repo') o a una URL. */
 export interface SecondaryLinkConfig {
-  label: string;
+  label: Localized;
   repo?: string;
   href?: string;
 }

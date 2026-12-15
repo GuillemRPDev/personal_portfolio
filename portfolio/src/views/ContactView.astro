@@ -1,0 +1,50 @@
+---
+/**
+ * Página de contacto. Plantilla única para todos los idiomas:
+ * `src/pages/contact-form.astro` (es) y `src/pages/[locale]/contact-form.astro` (en…).
+ */
+import Layout from '../layouts/Layout.astro';
+import AnimatedTitle from '../components/AnimatedTitle/AnimatedTitle';
+import ContactForm from '../components/ContactForm/ContactForm';
+import SocialLinks from '../components/ContactForm/SocialLinks';
+import { site, socialLinks } from '../data/site';
+import { getTranslations, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+
+// Servicio del formulario (ver src/components/ContactForm/submitContact.ts).
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
+const accessKey = import.meta.env.PUBLIC_FORM_ACCESS_KEY;
+---
+
+<Layout locale={locale} title={t('meta.contact.title')} description={t('meta.contact.description')}>
+  <AnimatedTitle
+    eyebrow={t('contactPage.eyebrow')}
+    title={t('contactPage.title')}
+    highlight={t('contactPage.highlight')}
+    subtitle={t('contactPage.subtitle')}
+  >
+    {
+      site.availableForWork && (
+        <p class="badge badge-success">
+          <span class="pulse-dot" aria-hidden="true" />
+          {t('common.availableForWork')}
+        </p>
+      )
+    }
+  </AnimatedTitle>
+
+  <section class="contact-page" aria-label={t('contactPage.sectionLabel')}>
+    <div class="container contact-page__grid">
+      <div class="contact-page__form">
+        <ContactForm client:idle email={site.email} locale={locale} endpoint={endpoint} accessKey={accessKey} />
+      </div>
+      <SocialLinks title={t('contactPage.findMe')} locale={locale} links={socialLinks} />
+    </div>
+  </section>
+</Layout>

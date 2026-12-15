@@ -145,6 +145,11 @@
   padding: 0 var(--space-4);
 }
 
+/* Selector de idioma de la barra: en móvil va dentro del menú */
+.nav__actions .nav__lang {
+  display: none;
+}
+
 /* ---- Botón menú móvil ---- */
 .nav__toggle {
   display: grid;
@@ -237,7 +242,15 @@
 }
 
 .nav__mobile-foot {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
   font-size: var(--text-sm);
+}
+
+/* Alinea el texto del selector con el email (el enlace tiene padding táctil) */
+.nav__mobile-foot .lang-switch {
+  margin-left: calc(var(--space-3) * -1);
 }
 
 :root.nav-open body {
@@ -261,6 +274,10 @@
 
   .nav__icon-link {
     display: grid;
+  }
+
+  .nav__actions .nav__lang {
+    display: inline-flex;
   }
 
   .nav__cta {

@@ -1,5 +1,6 @@
 import React from 'react';
 import Icon, { type IconName } from '../Icon/Icon';
+import { getTranslations, type Locale } from '../../i18n';
 import './ContactForm.css';
 
 export interface SocialLink {
@@ -11,13 +12,15 @@ export interface SocialLink {
 
 interface SocialLinksProps {
   title: string;
+  locale: Locale;
   links: readonly SocialLink[];
 }
 
 const ICONS: Record<string, IconName> = { github: 'github', linkedin: 'linkedin', email: 'mail' };
 
 /** Canales de contacto. Se renderiza en build, sin JS de cliente. */
-export const SocialLinks: React.FC<SocialLinksProps> = ({ title, links }) => {
+export const SocialLinks: React.FC<SocialLinksProps> = ({ title, locale, links }) => {
+  const t = getTranslations(locale);
   return (
     <div className="social">
       <h2 className="eyebrow social__title">{title}</h2>
@@ -39,7 +42,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({ title, links }) => {
                   <span className="social__handle">{social.handle}</span>
                 </span>
                 <Icon name={external ? 'arrow-up-right' : 'arrow-right'} className="social__arrow" />
-                {external && <span className="visually-hidden"> (se abre en una pestaña nueva)</span>}
+                {external && <span className="visually-hidden"> {t('common.newTab')}</span>}
               </a>
             </li>
           );

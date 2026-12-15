@@ -1,11 +1,13 @@
 import React from 'react';
 import Icon from '../Icon/Icon';
 import type { Project } from '../../data/types';
+import { getTranslations, type Locale } from '../../i18n';
 import { formatDate, formatPercent, formatRelativeTime } from '../../lib/format';
 import './ProjectCard.css';
 
 interface ProjectCardProps {
   project: Project;
+  locale: Locale;
   /** Momento de referencia para «actualizado hace X» (mismo en build y en cliente). */
   now: number;
   /** `featured`: tarjeta grande con captura. `compact`: sin captura. */
@@ -26,6 +28,7 @@ export function initials(title: string): string {
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
+  locale,
   now,
   variant = project.featured ? 'featured' : 'compact',
   maxTags = 6,
@@ -49,6 +52,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     repo,
   } = project;
 
+  const t = getTranslations(locale);
   const visibleTags = tech.slice(0, maxTags);
   const hiddenTags = tech.length - visibleTags.length;
   const languageLabel = languages.map((l) => `${l.name} ${formatPercent(l.percent)}`).join(', ');
@@ -76,13 +80,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             {status === 'en-desarrollo' && (
               <span className="badge badge-accent">
                 <span className="pulse-dot" aria-hidden="true" />
-                En desarrollo
+                {t('card.inProgress')}
               </span>
             )}
             {collaboration && (
               <span className="badge">
                 <Icon name="users" size={12} />
-                Colaboración
+                {t('card.collaboration')}
               </span>
             )}
           </div>
@@ -93,19 +97,19 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
         {upcoming && (
           <p className="project-card__upcoming">
-            <span className="project-card__upcoming-label">Próximamente</span> {upcoming}
+            <span className="project-card__upcoming-label">{t('card.upcoming')}</span> {upcoming}
           </p>
         )}
 
         {visibleTags.length > 0 && (
-          <ul className="project-card__tags" aria-label="Tecnologías">
+          <ul className="project-card__tags" aria-label={t('card.tech')}>
             {visibleTags.map((item) => (
               <li key={item} className="tag">
                 {item}
               </li>
             ))}
             {hiddenTags > 0 && (
-              <li className="tag project-card__more" aria-label={`y ${hiddenTags} más: ${tech.slice(maxTags).join(', ')}`}>
+              <li className="tag project-card__more" aria-label={t('card.moreTags', { count: hiddenTags, list: tech.slice(maxTags).join(', ') })}>
                 +{hiddenTags}
               </li>
             )}
@@ -114,7 +118,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
         {languages.length > 0 && (
           <div className="project-card__langs">
-            <div className="project-card__lang-bar" role="img" aria-label={`Lenguajes: ${languageLabel}`}>
+            <div className="project-card__lang-bar" role="img" aria-label={t('card.languages', { list: languageLabel })}>
               {languages.map((l) => (
                 <span key={l.name} style={{ flexGrow: Math.max(l.percent, 1) }} />
               ))}
@@ -137,15 +141,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               <span className={`project-card__stars ${highlight === 'stars' ? 'is-highlighted' : ''}`}>
                 <Icon name="star" size={13} />
                 {stars}
-                <span className="visually-hidden">{stars === 1 ? ' estrella' : ' estrellas'}</span>
+                <span className="visually-hidden"> {t.plural('card.stars', stars)}</span>
               </span>
             )}
             <time
               dateTime={pushedAt}
-              title={formatDate(pushedAt)}
+              title={formatDate(pushedAt, locale)}
               className={highlight === 'recent' ? 'is-highlighted' : undefined}
             >
-              Actualizado {formatRelativeTime(pushedAt, now)}
+              {t('card.updated', { time: formatRelativeTime(pushedAt, now, locale) })}
             </time>
           </p>
 
@@ -157,13 +161,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               rel="noopener noreferrer"
             >
               <Icon name="github" size={14} />
-              Código
-              <span className="visually-hidden"> de {title} en GitHub (se abre en una pestaña nueva)</span>
+              {t('card.code')}
+              <span className="visually-hidden"> {t('card.codeHidden', { title })}</span>
             </a>
             {demoUrl && (
               <a href={demoUrl} className="link project-card__demo" target="_blank" rel="noopener noreferrer">
-                Demo
-                <span className="visually-hidden"> de {title} (se abre en una pestaña nueva)</span>
+                {t('card.demo')}
+                <span className="visually-hidden"> {t('card.demoHidden', { title })}</span>
                 <Icon name="arrow-up-right" className="link-icon link-icon--external" />
               </a>
             )}

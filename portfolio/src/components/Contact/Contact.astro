@@ -2,29 +2,45 @@
 /**
  * Llamada a la acción final de la home: formulario, copiar email y redes.
  */
+import Emphasis from '../Emphasis/Emphasis';
 import Icon from '../Icon/Icon';
 import { site, socialLinks } from '../../data/site';
+import { getTranslations, localizePath, type Locale } from '../../i18n';
 import './Contact.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
 ---
 
 <section id="contacto" class="section contact" aria-labelledby="contact-title">
   <div class="contact__glow" aria-hidden="true"></div>
   <div class="container contact__inner" data-reveal-group>
-    <p class="eyebrow" data-reveal><span class="eyebrow-index">04</span> Contacto</p>
-    <h2 id="contact-title" class="contact__title" data-reveal>¿Tienes un proyecto <em>en mente</em>?</h2>
+    <p class="eyebrow" data-reveal><span class="eyebrow-index">04</span> {t('contact.eyebrow')}</p>
+    <h2 id="contact-title" class="contact__title" data-reveal><Emphasis text={t('contact.title')} /></h2>
     <p class="section-lead contact__lead" data-reveal>
-      Estoy disponible para nuevas oportunidades, proyectos y colaboraciones. Escríbeme y lo hablamos.
+      {t('contact.lead')}
     </p>
 
     <div class="contact__actions" data-reveal>
-      <a href="/contact-form" class="btn btn-primary">
-        Escríbeme
+      <a href={localizePath('/contact-form', locale)} class="btn btn-primary">
+        {t('contact.cta')}
         <Icon name="arrow-right" className="btn-icon btn-icon--arrow" />
       </a>
-      <button type="button" class="btn contact__copy" data-copy={site.email}>
+      <button
+        type="button"
+        class="btn contact__copy"
+        data-copy={site.email}
+        data-label-copy={t('contact.copy')}
+        data-label-copied={t('contact.copied')}
+        data-status-copied={t('contact.copiedStatus', { email: site.email })}
+      >
         <Icon name="copy" className="btn-icon contact__copy-icon" />
         <Icon name="check" className="btn-icon contact__check-icon" />
-        <span data-copy-label>Copiar email</span>
+        <span data-copy-label>{t('contact.copy')}</span>
       </button>
       <span class="visually-hidden" role="status" data-copy-status></span>
     </div>
@@ -64,12 +80,12 @@ import './Contact.css';
       try {
         await navigator.clipboard.writeText(email);
         button.classList.add('is-copied');
-        if (label) label.textContent = '¡Copiado!';
-        if (status) status.textContent = `Email ${email} copiado al portapapeles`;
+        if (label) label.textContent = button.dataset.labelCopied ?? '';
+        if (status) status.textContent = button.dataset.statusCopied ?? '';
         window.clearTimeout(timer);
         timer = window.setTimeout(() => {
           button.classList.remove('is-copied');
-          if (label) label.textContent = 'Copiar email';
+          if (label) label.textContent = button.dataset.labelCopy ?? '';
           if (status) status.textContent = '';
         }, 2000);
       } catch {

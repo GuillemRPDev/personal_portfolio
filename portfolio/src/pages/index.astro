@@ -1,21 +1,7 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero/Hero.astro';
-import Projects from '../components/Projects/Projects';
-import Skills from '../components/Skills/Skills.astro';
-import About from '../components/About/About.astro';
-import Contact from '../components/Contact/Contact.astro';
-import { getProjectsData } from '../data/loadProjects';
-
-// Proyectos leídos de GitHub en build time (con snapshot de respaldo).
-const { projects, secondaryLinks, loadedAt } = await getProjectsData();
+// Español (idioma por defecto, sin prefijo). La plantilla está en src/views/HomeView.astro.
+import HomeView from '../views/HomeView.astro';
+import { defaultLocale } from '../i18n';
 ---
 
-<Layout>
-  <Hero />
-  <!-- Componente React renderizado en build, sin JS de cliente -->
-  <Projects projects={projects} now={loadedAt} secondaryLinks={secondaryLinks} />
-  <Skills />
-  <About />
-  <Contact />
-</Layout>
+<HomeView locale={defaultLocale} />

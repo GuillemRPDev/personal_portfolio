@@ -1,0 +1,33 @@
+---
+/**
+ * Home. Plantilla única para todos los idiomas: la usan
+ * `src/pages/index.astro` (es) y `src/pages/[locale]/index.astro` (en…).
+ */
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero/Hero.astro';
+import Projects from '../components/Projects/Projects';
+import Skills from '../components/Skills/Skills.astro';
+import About from '../components/About/About.astro';
+import Contact from '../components/Contact/Contact.astro';
+import { getProjectsData } from '../data/loadProjects';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+// Proyectos leídos de GitHub en build time (con snapshot de respaldo).
+// Una sola tanda de peticiones para todas las páginas e idiomas (caché en memoria).
+const { projects, secondaryLinks, loadedAt } = await getProjectsData(locale);
+---
+
+<Layout locale={locale}>
+  <Hero locale={locale} />
+  <!-- Componente React renderizado en build, sin JS de cliente -->
+  <Projects projects={projects} locale={locale} now={loadedAt} secondaryLinks={secondaryLinks} />
+  <Skills locale={locale} />
+  <About locale={locale} />
+  <Contact locale={locale} />
+</Layout>

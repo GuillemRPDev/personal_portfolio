@@ -24,7 +24,7 @@ describe('ContactForm', () => {
 
   it('shows accessible validation errors instead of submitting', () => {
     const fetchMock = mockFetchOnce(true, {});
-    render(<ContactForm email={EMAIL} endpoint={ENDPOINT} />);
+    render(<ContactForm email={EMAIL} locale="es" endpoint={ENDPOINT} />);
 
     fireEvent.click(screen.getByRole('button', { name: /enviar mensaje/i }));
 
@@ -38,7 +38,7 @@ describe('ContactForm', () => {
 
   it('sends the message and shows the success state', async () => {
     const fetchMock = mockFetchOnce(true, { ok: true });
-    render(<ContactForm email={EMAIL} endpoint={ENDPOINT} />);
+    render(<ContactForm email={EMAIL} locale="es" endpoint={ENDPOINT} />);
 
     fillForm();
     fireEvent.click(screen.getByRole('button', { name: /enviar mensaje/i }));
@@ -51,7 +51,7 @@ describe('ContactForm', () => {
 
   it('shows the server error inside the UI', async () => {
     mockFetchOnce(false, { errors: [{ message: 'Formulario no encontrado' }] });
-    render(<ContactForm email={EMAIL} endpoint={ENDPOINT} />);
+    render(<ContactForm email={EMAIL} locale="es" endpoint={ENDPOINT} />);
 
     fillForm();
     fireEvent.click(screen.getByRole('button', { name: /enviar mensaje/i }));
@@ -63,7 +63,7 @@ describe('ContactForm', () => {
   });
 
   it('explains the mailto fallback when no service is configured', () => {
-    render(<ContactForm email={EMAIL} />);
+    render(<ContactForm email={EMAIL} locale="es" />);
     expect(screen.getByText('Se abrirá tu cliente de correo.')).toBeInTheDocument();
   });
 });
@@ -99,5 +99,45 @@ describe('submitContact', () => {
     });
     expect(validateContact(data)).toEqual({});
     expect(buildMailto(EMAIL, data)).toMatch(/^mailto:hola@example\.com\?subject=Contacto/);
+  });
+});
+
+describe('ContactForm in English', () => {
+  afterEach(() => {
+    delete (globalThis as { fetch?: unknown }).fetch;
+  });
+
+  it('shows labels and validation errors in English', () => {
+    render(<ContactForm email={EMAIL} locale="en" endpoint={ENDPOINT} />);
+
+    expect(screen.getByRole('heading', { name: 'Send me a message' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Message')).toHaveAttribute('placeholder', 'Tell me about the role or the project…');
+    fireEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Please enter your name.');
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Please enter a valid email, e.g. name@company.com.');
+  });
+
+  it('shows the success state in English and tags the subject', async () => {
+    const fetchMock = mockFetchOnce(true, { ok: true });
+    render(<ContactForm email={EMAIL} locale="en" endpoint={ENDPOINT} />);
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ada Lovelace' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hello, I would like to talk.' } });
+    fireEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Message sent!' })).toBeInTheDocument();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)._subject).toMatch(/\[EN\]$/);
+  });
+
+  it('localizes network errors and the mailto subject', async () => {
+    const fetchImpl = jest.fn().mockRejectedValue(new Error('offline'));
+    const data = { name: 'Ada', email: 'ada@example.com', message: 'Long enough message' };
+    expect(await submitContact(data, { endpoint: ENDPOINT, fetchImpl, locale: 'en' })).toEqual({
+      ok: false,
+      error: 'Could not connect. Check your connection and try again.',
+    });
+    expect(decodeURIComponent(buildMailto(EMAIL, data, 'en'))).toContain('subject=Contact from your portfolio: Ada');
   });
 });

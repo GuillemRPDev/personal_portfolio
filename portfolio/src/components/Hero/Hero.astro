@@ -5,9 +5,18 @@
  * del color de acento que respira despacio y grano global.
  * Estático: el spotlight lo gestiona `scripts/spotlight.ts`.
  */
+import Emphasis from '../Emphasis/Emphasis';
 import Icon from '../Icon/Icon';
 import { site } from '../../data/site';
+import { getTranslations, localizePath, type Locale } from '../../i18n';
 import './Hero.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
 
 const highlights = ['React', 'TypeScript', 'Next.js', 'Spring Boot', 'Django'];
 ---
@@ -24,7 +33,7 @@ const highlights = ['React', 'TypeScript', 'Next.js', 'Spring Boot', 'Django'];
       site.availableForWork && (
         <p class="badge badge-success hero__status hero__enter" style="--d: 0">
           <span class="pulse-dot" aria-hidden="true" />
-          Disponible para trabajar
+          {t('common.availableForWork')}
         </p>
       )
     }
@@ -35,34 +44,33 @@ const highlights = ['React', 'TypeScript', 'Next.js', 'Spring Boot', 'Django'];
     </h1>
 
     <p class="hero__role hero__enter" style="--d: 1">
-      Desarrollador <em class="serif">full stack</em>
+      <Emphasis text={t('hero.role')} emClassName="serif" />
     </p>
 
     <p class="hero__lead hero__enter" style="--d: 2">
-      Construyo aplicaciones web de principio a fin: interfaces cuidadas en React y TypeScript, APIs sólidas y
-      código con tests que se puede mantener.
+      {t('hero.lead')}
     </p>
 
     <div class="hero__actions hero__enter" style="--d: 3">
       <a href="#proyectos" class="btn btn-primary">
-        Ver proyectos
+        {t('hero.ctaProjects')}
         <Icon name="arrow-right" className="btn-icon btn-icon--arrow" />
       </a>
-      <a href="/contact-form" class="btn">Contactar</a>
+      <a href={localizePath('/contact-form', locale)} class="btn">{t('hero.ctaContact')}</a>
     </div>
   </div>
 
   <div class="container hero__meta hero__enter" style="--d: 4">
     <p class="hero__stack">
-      <span class="eyebrow">Stack principal</span>
+      <span class="eyebrow">{t('hero.stackLabel')}</span>
       <span class="hero__stack-list">
         {highlights.map((item) => <span>{item}</span>)}
       </span>
     </p>
   </div>
 
-  <a href="#proyectos" class="hero__scroll hero__enter" style="--d: 5" aria-label="Desplázate hasta los proyectos">
-    <span class="hero__scroll-label" aria-hidden="true">Desplázate</span>
+  <a href="#proyectos" class="hero__scroll hero__enter" style="--d: 5" aria-label={t('hero.scrollAria')}>
+    <span class="hero__scroll-label" aria-hidden="true">{t('hero.scroll')}</span>
     <span class="hero__scroll-line" aria-hidden="true"></span>
   </a>
 </section>

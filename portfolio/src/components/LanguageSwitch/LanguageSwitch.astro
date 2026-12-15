@@ -1,0 +1,52 @@
+---
+/**
+ * Selector de idioma «ES / EN»: enlaces normales (sin JS) a la MISMA página
+ * en cada idioma. El idioma activo lleva `aria-current="page"`.
+ *
+ * - Cada enlace lleva `hreflang` y `lang`, y su nombre accesible es el
+ *   nombre del idioma en ese idioma («Español», «English»).
+ * - En la página de proyectos conserva `?tech` y `?orden`: el HTML es
+ *   estático (sin parámetros) y el explorador, que ya es una isla, actualiza
+ *   estos enlaces al hidratar y al filtrar u ordenar (`data-lang-link`, ver
+ *   `syncLanguageLinks`). La home no necesita JS para esto.
+ * - Sin redirección automática por idioma del navegador.
+ */
+import { getLanguageLinks, getTranslations, localeMeta, type Locale } from '../../i18n';
+import './LanguageSwitch.css';
+
+interface Props {
+  locale: Locale;
+  /** `lg`: versión del menú móvil, con zonas táctiles de 44px. */
+  size?: 'md' | 'lg';
+  class?: string;
+}
+
+const { locale, size = 'md', class: className } = Astro.props;
+const t = getTranslations(locale);
+const links = getLanguageLinks(Astro.url.pathname);
+---
+
+<div class:list={['lang-switch', `lang-switch--${size}`, className]} role="group" aria-label={t('nav.language')}>
+  {
+    links.map((link, index) => (
+      <Fragment>
+        {index > 0 && (
+          <span class="lang-switch__sep" aria-hidden="true">
+            /
+          </span>
+        )}
+        <a
+          href={link.href}
+          class="lang-switch__link"
+          hreflang={localeMeta[link.locale].hreflang}
+          lang={localeMeta[link.locale].hreflang}
+          aria-current={link.current ? 'page' : undefined}
+          data-lang-link={link.locale}
+        >
+          <span aria-hidden="true">{localeMeta[link.locale].short}</span>
+          <span class="visually-hidden">{localeMeta[link.locale].name}</span>
+        </a>
+      </Fragment>
+    ))
+  }
+</div>

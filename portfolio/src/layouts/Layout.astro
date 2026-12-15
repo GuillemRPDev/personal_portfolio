@@ -3,6 +3,10 @@
  * Layout base: SEO (title, description, canonical, Open Graph, Twitter,
  * JSON-LD), fuentes self-hosted con preload, navegación, footer y los
  * scripts globales (reveal al hacer scroll y spotlight que sigue al cursor).
+ *
+ * Idiomas: `<html lang>`, `og:locale` (+ alternate), canonical del idioma
+ * actual y `<link rel="alternate" hreflang>` para cada idioma y x-default
+ * (el español, que está en la raíz).
  */
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
@@ -13,40 +17,75 @@ import '../styles/index.css';
 import Navigation from '../components/Navigation/Navigation.astro';
 import Footer from '../components/Footer/Footer.astro';
 import { site, socialLinks } from '../data/site';
+import {
+  canonicalPath,
+  defaultLocale,
+  getTranslations,
+  localeMeta,
+  locales,
+  splitLocaleFromPath,
+  type Locale,
+} from '../i18n';
 
 interface Props {
+  locale: Locale;
   /** Título de la página. Se completa con « · Guillem Riera Padilla». */
   title?: string;
   description?: string;
-  /** Imagen para compartir (ruta en /public). */
+  /** Imagen para compartir (ruta en /public). Por defecto, la del idioma. */
   image?: string;
 }
 
-const { title, description = site.description, image = '/og.png' } = Astro.props;
+/** Imagen para compartir de cada idioma (1200×630, en /public). */
+const OG_IMAGES: Record<Locale, string> = { es: '/og.png', en: '/og-en.png' };
+
+const { locale, title, description = site.description[locale], image = OG_IMAGES[locale] } = Astro.props;
+const t = getTranslations(locale);
+const role = site.role[locale];
 
 const base = Astro.site ?? new URL(site.url);
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
-const canonical = new URL(Astro.url.pathname, base).href;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${role}`;
+// Ruta de la página sin idioma ('/', '/projects-by-tech'): la misma para todas las versiones.
+const { path } = splitLocaleFromPath(Astro.url.pathname);
+const urlFor = (l: Locale) => new URL(canonicalPath(path, l), base).href;
+const canonical = urlFor(locale);
 const ogImage = new URL(image, base).href;
 
-const personSchema = {
+const schema = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  jobTitle: site.role,
-  url: site.url,
-  sameAs: socialLinks.filter((l) => l.id !== 'email').map((l) => l.href),
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${site.url}/#person`,
+      name: site.name,
+      jobTitle: role,
+      // La home del idioma actual.
+      url: new URL(canonicalPath('/', locale), base).href,
+      sameAs: socialLinks.filter((l) => l.id !== 'email').map((l) => l.href),
+    },
+    {
+      '@type': 'WebPage',
+      '@id': canonical,
+      url: canonical,
+      name: fullTitle,
+      description,
+      inLanguage: localeMeta[locale].hreflang,
+      about: { '@id': `${site.url}/#person` },
+    },
+  ],
 };
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={localeMeta[locale].hreflang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {locales.map((l) => <link rel="alternate" hreflang={localeMeta[l].hreflang} href={urlFor(l)} />)}
+    <link rel="alternate" hreflang="x-default" href={urlFor(defaultLocale)} />
     <meta name="author" content={site.name} />
     <meta name="theme-color" content="#09090b" />
     <meta name="color-scheme" content="dark" />
@@ -62,7 +101,12 @@ const personSchema = {
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content={site.locale} />
+    <meta property="og:locale" content={localeMeta[locale].og} />
+    {
+      locales
+        .filter((l) => l !== locale)
+        .map((l) => <meta property="og:locale:alternate" content={localeMeta[l].og} />)
+    }
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -70,7 +114,7 @@ const personSchema = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name} · ${site.role}`} />
+    <meta property="og:image:alt" content={`${site.name} · ${role}`} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -78,18 +122,18 @@ const personSchema = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 
     <!-- Activa los estilos que dependen de JS (reveal) antes del primer pintado -->
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Saltar al contenido</a>
-    <Navigation />
+    <a class="skip-link" href="#main">{t('layout.skipLink')}</a>
+    <Navigation locale={locale} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
 
     <script>
       import { initReveal } from '../scripts/reveal';

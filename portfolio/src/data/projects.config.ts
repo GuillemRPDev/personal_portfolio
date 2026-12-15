@@ -19,14 +19,24 @@
  *     repos que tengan ese topic en GitHub (Settings del repo → About →
  *     Topics). Los `featured` y los `extra` se muestran siempre.
  *
- * Textos:
- *   - Si un override no tiene `description`, se usa la de GitHub, y si
- *     tampoco hay, un texto neutro. Nunca queda un hueco vacío.
+ * Textos e idiomas (español / inglés):
+ *   - `title`, `description`, `upcoming`, el `alt` de las capturas y la
+ *     `label` de los enlaces secundarios aceptan dos formas:
+ *       description: 'Texto único'                  → vale para todos los idiomas
+ *       description: { es: 'Texto', en: 'Text' }    → uno por idioma
+ *     El string simple es útil para nombres propios ('League Copilot').
+ *   - Orden de respaldo de cada texto, para el idioma de la página:
+ *       1. override en ese idioma
+ *       2. override en el otro idioma
+ *       3. descripción de GitHub (no se traduce; solo para `description`)
+ *       4. texto neutro en ese idioma («Proyecto publicado en GitHub…»)
+ *     El título cae al nombre del repo formateado y `upcoming` a nada.
+ *     Nunca queda un hueco vacío.
  *   - Los textos de abajo son PROVISIONALES: cámbialos con total libertad.
  *
  * Capturas:
  *   - Guarda la imagen en `public/projects/` (WebP, ~1600×1000, ratio 16:10)
- *     y añade `image: { src: '/projects/archivo.webp', alt: 'Descripción' }`.
+ *     y añade `image: { src: '/projects/archivo.webp', alt: { es: '…', en: '…' } }`.
  *
  * Después de cambiar algo: `npm run dev` para verlo, y haz push para que
  * Vercel lo publique.
@@ -63,10 +73,10 @@ export const projectsConfig: ProjectsConfig = {
 
   /**
    * Ajustes por repo. Campos disponibles (todos opcionales):
-   *   title       Título bonito.
-   *   description Descripción en español (manda sobre la de GitHub).
-   *   upcoming    Línea de «Próximamente».
-   *   image       { src, alt } captura del proyecto.
+   *   title       Título bonito.                         · texto o { es, en }
+   *   description Descripción (manda sobre la de GitHub). · texto o { es, en }
+   *   upcoming    Línea de «Próximamente».               · texto o { es, en }
+   *   image       { src, alt } captura del proyecto.     · alt: texto o { es, en }
    *   demo        URL de la demo. `null` oculta la homepage de GitHub.
    *   tech        Tags de tecnología (también alimentan el filtro).
    *   status      'en-desarrollo' | 'terminado'.
@@ -75,43 +85,60 @@ export const projectsConfig: ProjectsConfig = {
     'League-Copilot': {
       title: 'League Copilot',
       status: 'en-desarrollo',
-      description:
-        'Coach para partidas de League of Legends. Obtiene tus partidas recientes con la Riot API, calcula métricas clave (CS/min, KDA, oro, daño y visión) y genera feedback con un LLM local (Ollama) o con la API de Anthropic, con un modo de respaldo basado solo en métricas. Tests con Jest y CI en GitHub Actions.',
-      upcoming: 'asistente de draft y recomendaciones con RAG.',
+      description: {
+        es: 'Coach para partidas de League of Legends. Obtiene tus partidas recientes con la Riot API, calcula métricas clave (CS/min, KDA, oro, daño y visión) y genera feedback con un LLM local (Ollama) o con la API de Anthropic, con un modo de respaldo basado solo en métricas. Tests con Jest y CI en GitHub Actions.',
+        en: 'A coach for League of Legends matches. It fetches your recent games from the Riot API, computes key metrics (CS/min, KDA, gold, damage and vision) and generates feedback with a local LLM (Ollama) or the Anthropic API, with a metrics-only fallback mode. Tested with Jest, with CI on GitHub Actions.',
+      },
+      upcoming: {
+        es: 'asistente de draft y recomendaciones con RAG.',
+        en: 'draft assistant and RAG-based recommendations.',
+      },
       tech: ['Next.js', 'TypeScript', 'React', 'Riot API', 'Ollama', 'Anthropic API', 'Jest', 'GitHub Actions'],
-      // image: { src: '/projects/league-copilot.webp', alt: 'Panel de League Copilot con métricas de una partida' },
+      // image: {
+      //   src: '/projects/league-copilot.webp',
+      //   alt: { es: 'Panel de League Copilot con métricas de una partida', en: 'League Copilot dashboard with match metrics' },
+      // },
     },
 
     'pcf-report-builder': {
       title: 'PCF Report Builder',
       status: 'terminado',
       // Texto corto a propósito: fácil de actualizar cuando cambie el proyecto.
-      description:
-        'Valida datos de huella de carbono desde un CSV con Zod y genera un informe PDF de 3 páginas con tablas y gráficos. Los colores se adaptan a cada cliente.',
+      description: {
+        es: 'Valida datos de huella de carbono desde un CSV con Zod y genera un informe PDF de 3 páginas con tablas y gráficos. Los colores se adaptan a cada cliente.',
+        en: 'Validates carbon footprint data from a CSV with Zod and generates a 3-page PDF report with tables and charts. The colors adapt to each client.',
+      },
       demo: 'https://pcf-report-builder.vercel.app',
       tech: ['Next.js', 'React', 'Tailwind CSS', 'Zod', 'React PDF'],
-      // image: { src: '/projects/pcf-report-builder.webp', alt: 'Informe PDF generado por PCF Report Builder' },
+      // image: {
+      //   src: '/projects/pcf-report-builder.webp',
+      //   alt: { es: 'Informe PDF generado por PCF Report Builder', en: 'PDF report generated by PCF Report Builder' },
+      // },
     },
 
     'Javiooli/NessunDorma': {
       title: 'Nessun Dorma',
       status: 'terminado',
-      description:
-        'Proyecto final del primer curso de Desarrollo de Aplicaciones Web, desarrollado en equipo con PHP y JavaScript.',
+      description: {
+        es: 'Proyecto final del primer curso de Desarrollo de Aplicaciones Web, desarrollado en equipo con PHP y JavaScript.',
+        en: 'Final project for the first year of Web Application Development (DAW), built as a team with PHP and JavaScript.',
+      },
       tech: ['PHP', 'JavaScript'],
     },
 
     'Javiooli/Cuina-PedRie': {
       title: 'Cuina',
       status: 'terminado',
-      description:
-        'Aplicación web en Django organizada en varias apps, con herencia de templates para compartir el layout entre vistas. Proyecto del segundo curso de DAW.',
+      description: {
+        es: 'Aplicación web en Django organizada en varias apps, con herencia de templates para compartir el layout entre vistas. Proyecto del segundo curso de DAW.',
+        en: 'A Django web application organized into several apps, using template inheritance to share the layout across views. Second-year DAW project.',
+      },
       tech: ['Python', 'Django'],
     },
   },
 
   /** Enlaces secundarios bajo la lista de proyectos. */
-  secondaryLinks: [{ label: 'Prácticas del ciclo DAW', repo: 'DAW2' }],
+  secondaryLinks: [{ label: { es: 'Prácticas del ciclo DAW', en: 'DAW coursework' }, repo: 'DAW2' }],
 
   /**
    * Tecnologías que no aparecen como chip de filtro (siguen en la barra de

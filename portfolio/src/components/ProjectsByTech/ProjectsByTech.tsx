@@ -4,16 +4,24 @@ import Icon from '../Icon/Icon';
 import ProjectCard from '../ProjectCard/ProjectCard';
 import { collectTechs, filterProjects, sortProjects } from '../../data/projects';
 import type { Project, SecondaryLink, SortMode } from '../../data/types';
+import { getTranslations, syncLanguageLinks, type Locale } from '../../i18n';
 import './ProjectsByTech.css';
 
-export const SORT_OPTIONS: { value: SortMode; label: string; param: string; summary: string }[] = [
-  { value: 'featured', label: 'Destacados', param: 'destacados', summary: 'destacados primero' },
-  { value: 'recent', label: 'Más recientes', param: 'recientes', summary: 'los más recientes primero' },
-  { value: 'stars', label: 'Más estrellas', param: 'estrellas', summary: 'los de más estrellas primero' },
+/**
+ * Modos de orden. `param` es el valor de `?orden=` en la URL: es el mismo en
+ * todos los idiomas para que el enlace compartido y el selector de idioma
+ * conserven el orden. Los textos salen de `explorer.sort.*` y `explorer.summary.*`.
+ */
+export const SORT_OPTIONS: { value: SortMode; param: string }[] = [
+  { value: 'featured', param: 'destacados' },
+  { value: 'recent', param: 'recientes' },
+  { value: 'stars', param: 'estrellas' },
 ];
 
 interface ProjectsByTechProps {
+  /** Proyectos con los textos ya en `locale`. */
   projects: Project[];
+  locale: Locale;
   /** Momento de referencia para «actualizado hace X» (el del build). */
   now: number;
   secondaryLinks?: SecondaryLink[];
@@ -39,7 +47,8 @@ const transitionName = (id: string) => `project-${id.replace(/[^a-z0-9-]/g, '-')
  * y grid único. Las tecnologías salen de los lenguajes, topics y tags de
  * los repos. El estado se refleja en la URL (?tech=…&orden=…).
  */
-const ProjectsByTech: React.FC<ProjectsByTechProps> = ({ projects, now, secondaryLinks = [] }) => {
+const ProjectsByTech: React.FC<ProjectsByTechProps> = ({ projects, locale, now, secondaryLinks = [] }) => {
+  const t = getTranslations(locale);
   const [tech, setTech] = useState<string | null>(null);
   const [sort, setSort] = useState<SortMode>('featured');
   const urlReady = useRef(false);
@@ -68,6 +77,8 @@ const ProjectsByTech: React.FC<ProjectsByTechProps> = ({ projects, now, secondar
     if (sort !== 'featured' && sortParam) url.searchParams.set('orden', sortParam);
     else url.searchParams.delete('orden');
     window.history.replaceState(null, '', url);
+    // El selector de idioma lleva a la misma vista (mismo filtro y orden).
+    syncLanguageLinks();
   }, [tech, sort]);
 
   const changeTech = (key: string | null) => withTransition(() => setTech(key));
@@ -77,18 +88,18 @@ const ProjectsByTech: React.FC<ProjectsByTechProps> = ({ projects, now, secondar
     <section className="pbt" aria-labelledby="pbt-title">
       <div className="container">
         <h2 id="pbt-title" className="visually-hidden">
-          Lista de proyectos
+          {t('explorer.heading')}
         </h2>
 
         <div className="pbt__toolbar">
-          <div className="pbt__filters" role="group" aria-label="Filtrar por tecnología">
+          <div className="pbt__filters" role="group" aria-label={t('explorer.filterLabel')}>
             <button
               type="button"
               className="pbt__chip"
               aria-pressed={tech === null}
               onClick={() => changeTech(null)}
             >
-              Todos <span className="pbt__chip-count">{projects.length}</span>
+              {t('explorer.all')} <span className="pbt__chip-count">{projects.length}</span>
             </button>
             {techs.map((t) => (
               <button
@@ -105,25 +116,25 @@ const ProjectsByTech: React.FC<ProjectsByTechProps> = ({ projects, now, secondar
 
           <div className="pbt__controls">
             <p className="pbt__count" role="status" aria-live="polite">
-              {visible.length} {visible.length === 1 ? 'proyecto' : 'proyectos'}
+              {t.plural('explorer.count', visible.length)}
               {activeTech && (
                 <>
                   {' '}
-                  con <strong>{activeTech.name}</strong>
+                  {t('explorer.with')} <strong>{activeTech.name}</strong>
                 </>
               )}
               <span className="pbt__count-sort">
                 {' · '}
-                {SORT_OPTIONS.find((o) => o.value === sort)?.summary}
+                {t(`explorer.summary.${sort}`)}
               </span>
             </p>
             <label className="pbt__sort">
-              <span className="pbt__sort-label">Ordenar por</span>
+              <span className="pbt__sort-label">{t('explorer.sortLabel')}</span>
               <span className="pbt__select">
                 <select value={sort} onChange={(e) => changeSort(e.target.value as SortMode)}>
                   {SORT_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
-                      {o.label}
+                      {t(`explorer.sort.${o.value}`)}
                     </option>
                   ))}
                 </select>
@@ -141,22 +152,27 @@ const ProjectsByTech: React.FC<ProjectsByTechProps> = ({ projects, now, secondar
                 className="pbt__item"
                 style={{ ['viewTransitionName' as string]: transitionName(project.id) } as React.CSSProperties}
               >
-                <ProjectCard project={project} now={now} highlight={sort === 'featured' ? null : sort} />
+                <ProjectCard
+                  project={project}
+                  locale={locale}
+                  now={now}
+                  highlight={sort === 'featured' ? null : sort}
+                />
               </li>
             ))}
           </ul>
         ) : (
           <div className="pbt__empty">
-            <p>No hay proyectos con esta tecnología todavía.</p>
+            <p>{t('explorer.empty')}</p>
             <button type="button" className="btn" onClick={() => changeTech(null)}>
-              Ver todos
+              {t('explorer.showAll')}
             </button>
           </div>
         )}
 
         {secondaryLinks.length > 0 && (
           <div className="pbt__secondary">
-            <p className="eyebrow">También en GitHub</p>
+            <p className="eyebrow">{t('explorer.alsoOnGithub')}</p>
             <ul>
               {secondaryLinks.map((link) => (
                 <li key={link.href}>

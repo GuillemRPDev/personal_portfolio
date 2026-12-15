@@ -1,0 +1,11 @@
+---
+// Resto de idiomas (/en/…). La plantilla está en src/views/ProjectsView.astro.
+import ProjectsView from '../../views/ProjectsView.astro';
+import { localeStaticPaths, type Locale } from '../../i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = Astro.params.locale as Locale;
+---
+
+<ProjectsView locale={locale} />

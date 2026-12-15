@@ -6,32 +6,36 @@
  */
 import Icon from '../Icon/Icon';
 import { site } from '../../data/site';
+import { getTranslations, type Locale } from '../../i18n';
 import './VideoPresentation.css';
 
 interface Props {
+  locale: Locale;
   videoId?: string;
   title?: string;
 }
 
-const { videoId = site.youtubeVideoId, title = `Vídeo de presentación de ${site.name}` } = Astro.props;
+const { locale, videoId = site.youtubeVideoId } = Astro.props;
+const t = getTranslations(locale);
+const title = Astro.props.title ?? t('video.title', { name: site.name });
 const thumbnail = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
 ---
 
 <div class="video" data-video={videoId} data-video-title={title}>
-  <button type="button" class="video__facade" aria-label={`Reproducir: ${title}`}>
+  <button type="button" class="video__facade" aria-label={t('video.play', { title })}>
     <img src={thumbnail} alt="" width="480" height="360" loading="lazy" decoding="async" />
     <span class="video__shade" aria-hidden="true"></span>
     <span class="video__play" aria-hidden="true">
       <Icon name="play" size={22} />
     </span>
     <span class="video__caption" aria-hidden="true">
-      <span class="eyebrow">Presentación</span>
-      <span class="video__caption-title">Conóceme en vídeo</span>
+      <span class="eyebrow">{t('video.eyebrow')}</span>
+      <span class="video__caption-title">{t('video.caption')}</span>
     </span>
   </button>
   <noscript>
-    <a class="link" href={watchUrl}>Ver el vídeo en YouTube</a>
+    <a class="link" href={watchUrl}>{t('video.watchOnYoutube')}</a>
   </noscript>
 </div>
 
@@ -43,7 +47,7 @@ const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
       () => {
         const iframe = document.createElement('iframe');
         iframe.src = `https://www.youtube-nocookie.com/embed/${container.dataset.video}?autoplay=1&rel=0`;
-        iframe.title = container.dataset.videoTitle ?? 'Vídeo de YouTube';
+        iframe.title = container.dataset.videoTitle ?? 'YouTube';
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
         iframe.allowFullscreen = true;
         iframe.className = 'video__iframe';
