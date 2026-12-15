@@ -1,136 +1,86 @@
-.animated-title-section {
-  background: linear-gradient(-45deg, #3b82f6, #8b5cf6, #06b6d4, #3b82f6);
-  background-size: 400% 400%;
-  color: white;
+.page-header {
   position: relative;
+  isolation: isolate;
+  padding-block: calc(var(--nav-height) + clamp(var(--space-8), 8vw, var(--space-10))) clamp(var(--space-7), 5vw, var(--space-9));
   overflow: hidden;
-  animation: gradientShift 8s ease infinite;
 }
 
-/* Cuando se usa con snap-section */
-.animated-title-section.snap-section {
-  width: 100%;
-  height: 100vh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-@keyframes gradientShift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.shimmer-overlay {
+.page-header__bg {
   position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-  animation: shimmer 3s infinite;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(ellipse 60% 80% at 20% 0%, rgb(255 106 61 / 0.1), transparent 70%),
+    linear-gradient(to right, var(--color-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-hairline) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    64px 64px,
+    64px 64px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
 }
 
-@keyframes shimmer {
-  0% {
-    left: -100%;
+.page-header__inner {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.page-header__title {
+  max-width: 20ch;
+  font-size: var(--text-4xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.page-header__subtitle {
+  max-width: 58ch;
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+.page-header__extra {
+  margin-top: var(--space-2);
+}
+
+.page-header__item {
+  animation: page-header-in var(--dur-reveal) var(--ease-out) both;
+}
+
+.page-header__item:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.page-header__item:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.page-header__item:nth-child(4) {
+  animation-delay: 210ms;
+}
+
+/* El h1 suele ser el LCP: se anima solo con transform para no retrasarlo */
+.page-header__title.page-header__item {
+  animation-name: page-header-rise;
+}
+
+@keyframes page-header-rise {
+  from {
+    transform: translateY(10px);
   }
-  100% {
-    left: 100%;
+  to {
+    transform: none;
   }
 }
 
-.title-content {
-  text-align: center;
-  position: relative;
-  z-index: 1;
-  animation: titleFadeIn 1s ease-out;
-  padding: 2rem;
-}
-
-@keyframes titleFadeIn {
+@keyframes page-header-in {
   from {
     opacity: 0;
-    transform: scale(0.9);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.title-text {
-  font-size: 4rem;
-  font-weight: bold;
-  margin: 0 0 1rem 0;
-  letter-spacing: -0.02em;
-  animation: slideInLeft 1s ease-out 0.2s both;
-}
-
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.subtitle-text {
-  font-size: 1.5rem;
-  margin: 0;
-  opacity: 0.9;
-  animation: slideInRight 1s ease-out 0.4s both;
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .title-text {
-    font-size: 2.5rem;
-  }
-
-  .subtitle-text {
-    font-size: 1.125rem;
-  }
-
-  .title-content {
-    padding: 1.5rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .title-text {
-    font-size: 2rem;
-  }
-
-  .subtitle-text {
-    font-size: 1rem;
-  }
-
-  .title-content {
-    padding: 1rem;
+    transform: none;
   }
 }

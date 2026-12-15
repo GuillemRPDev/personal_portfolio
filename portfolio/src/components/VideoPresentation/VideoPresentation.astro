@@ -1,0 +1,56 @@
+---
+/**
+ * Vídeo de presentación con «facade»: solo se muestra la miniatura y el
+ * reproductor de YouTube (≈1 MB de JS) se carga al pulsar. Usa el dominio
+ * youtube-nocookie.com.
+ */
+import Icon from '../Icon/Icon';
+import { site } from '../../data/site';
+import './VideoPresentation.css';
+
+interface Props {
+  videoId?: string;
+  title?: string;
+}
+
+const { videoId = site.youtubeVideoId, title = `Vídeo de presentación de ${site.name}` } = Astro.props;
+const thumbnail = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+---
+
+<div class="video" data-video={videoId} data-video-title={title}>
+  <button type="button" class="video__facade" aria-label={`Reproducir: ${title}`}>
+    <img src={thumbnail} alt="" width="480" height="360" loading="lazy" decoding="async" />
+    <span class="video__shade" aria-hidden="true"></span>
+    <span class="video__play" aria-hidden="true">
+      <Icon name="play" size={22} />
+    </span>
+    <span class="video__caption" aria-hidden="true">
+      <span class="eyebrow">Presentación</span>
+      <span class="video__caption-title">Conóceme en vídeo</span>
+    </span>
+  </button>
+  <noscript>
+    <a class="link" href={watchUrl}>Ver el vídeo en YouTube</a>
+  </noscript>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((container) => {
+    const button = container.querySelector('button');
+    button?.addEventListener(
+      'click',
+      () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${container.dataset.video}?autoplay=1&rel=0`;
+        iframe.title = container.dataset.videoTitle ?? 'Vídeo de YouTube';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        iframe.className = 'video__iframe';
+        container.replaceChildren(iframe);
+        iframe.focus();
+      },
+      { once: true },
+    );
+  });
+</script>

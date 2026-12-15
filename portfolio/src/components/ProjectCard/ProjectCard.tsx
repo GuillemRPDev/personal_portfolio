@@ -1,52 +1,176 @@
 import React from 'react';
+import Icon from '../Icon/Icon';
+import type { Project } from '../../data/types';
+import { formatDate, formatPercent, formatRelativeTime } from '../../lib/format';
 import './ProjectCard.css';
 
-// Interfaz para las props de ProjectCard
 interface ProjectCardProps {
-  title: string;
-  description: string;
-  tech: string[];
-  github: string;
-  delay?: number;
+  project: Project;
+  /** Momento de referencia para «actualizado hace X» (mismo en build y en cliente). */
+  now: number;
+  /** `featured`: tarjeta grande con captura. `compact`: sin captura. */
+  variant?: 'featured' | 'compact';
+  /** Máximo de tags visibles; el resto se resume en «+N». */
+  maxTags?: number;
+  headingLevel?: 'h2' | 'h3';
+  /** Resalta el dato por el que se está ordenando (fecha o estrellas). */
+  highlight?: 'recent' | 'stars' | null;
+}
+
+/** 'League Copilot' → 'LC' · 'PCF Report Builder' → 'PCF' · 'Cuina' → 'CU'. */
+export function initials(title: string): string {
+  const words = title.split(/\s+/).filter(Boolean);
+  if (/^[A-Z0-9]{2,4}$/.test(words[0] ?? '')) return words[0];
+  return (words.length > 1 ? words[0][0] + words[1][0] : title.slice(0, 2)).toUpperCase();
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
-  title,
-  description,
-  tech,
-  github,
-  delay = 0
+  project,
+  now,
+  variant = project.featured ? 'featured' : 'compact',
+  maxTags = 6,
+  headingLevel: Heading = 'h3',
+  highlight = null,
 }) => {
+  const {
+    title,
+    description,
+    upcoming,
+    repoUrl,
+    demoUrl,
+    image,
+    languages,
+    tech,
+    stars,
+    pushedAt,
+    collaboration,
+    status,
+    owner,
+    repo,
+  } = project;
+
+  const visibleTags = tech.slice(0, maxTags);
+  const hiddenTags = tech.length - visibleTags.length;
+  const languageLabel = languages.map((l) => `${l.name} ${formatPercent(l.percent)}`).join(', ');
+
   return (
-    <a
-      href={github}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="project-card"
-      style={{ animationDelay: `${delay}s` }}
-    >
-      <div className="project-content">
-        <h3 className="project-title">{title}</h3>
-        <p className="project-description">{description}</p>
-        <div className="project-tech">
-          {tech.map((techItem, index) => (
-            <span key={index} className="tech-tag">
-              {techItem}
-            </span>
-          ))}
+    <article className={`project-card project-card--${variant}`} data-spotlight>
+      {variant === 'featured' && (
+        <div className="project-card__media">
+          {image ? (
+            <img src={image.src} alt={image.alt} loading="lazy" decoding="async" width={1600} height={1000} />
+          ) : (
+            <div className="project-card__placeholder" aria-hidden="true">
+              <span className="project-card__monogram">{initials(title)}</span>
+              <span className="project-card__slug">
+                {owner}/{repo}
+              </span>
+            </div>
+          )}
         </div>
+      )}
+
+      <div className="project-card__body">
+        {(status === 'en-desarrollo' || collaboration) && (
+          <div className="project-card__badges">
+            {status === 'en-desarrollo' && (
+              <span className="badge badge-accent">
+                <span className="pulse-dot" aria-hidden="true" />
+                En desarrollo
+              </span>
+            )}
+            {collaboration && (
+              <span className="badge">
+                <Icon name="users" size={12} />
+                Colaboración
+              </span>
+            )}
+          </div>
+        )}
+
+        <Heading className="project-card__title">{title}</Heading>
+        <p className="project-card__description">{description}</p>
+
+        {upcoming && (
+          <p className="project-card__upcoming">
+            <span className="project-card__upcoming-label">Próximamente</span> {upcoming}
+          </p>
+        )}
+
+        {visibleTags.length > 0 && (
+          <ul className="project-card__tags" aria-label="Tecnologías">
+            {visibleTags.map((item) => (
+              <li key={item} className="tag">
+                {item}
+              </li>
+            ))}
+            {hiddenTags > 0 && (
+              <li className="tag project-card__more" aria-label={`y ${hiddenTags} más: ${tech.slice(maxTags).join(', ')}`}>
+                +{hiddenTags}
+              </li>
+            )}
+          </ul>
+        )}
+
+        {languages.length > 0 && (
+          <div className="project-card__langs">
+            <div className="project-card__lang-bar" role="img" aria-label={`Lenguajes: ${languageLabel}`}>
+              {languages.map((l) => (
+                <span key={l.name} style={{ flexGrow: Math.max(l.percent, 1) }} />
+              ))}
+            </div>
+            <ul className="project-card__lang-legend" aria-hidden="true">
+              {languages.map((l) => (
+                <li key={l.name}>
+                  <span className="project-card__lang-dot" />
+                  {l.name} <span className="project-card__lang-pct">{formatPercent(l.percent)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <footer className="project-card__footer">
+          <p className="project-card__meta">
+            {/* Las estrellas se ocultan si son 0, salvo al ordenar por estrellas */}
+            {(stars > 0 || highlight === 'stars') && (
+              <span className={`project-card__stars ${highlight === 'stars' ? 'is-highlighted' : ''}`}>
+                <Icon name="star" size={13} />
+                {stars}
+                <span className="visually-hidden">{stars === 1 ? ' estrella' : ' estrellas'}</span>
+              </span>
+            )}
+            <time
+              dateTime={pushedAt}
+              title={formatDate(pushedAt)}
+              className={highlight === 'recent' ? 'is-highlighted' : undefined}
+            >
+              Actualizado {formatRelativeTime(pushedAt, now)}
+            </time>
+          </p>
+
+          <div className="project-card__links">
+            <a
+              href={repoUrl}
+              className="link link-muted project-card__repo"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="github" size={14} />
+              Código
+              <span className="visually-hidden"> de {title} en GitHub (se abre en una pestaña nueva)</span>
+            </a>
+            {demoUrl && (
+              <a href={demoUrl} className="link project-card__demo" target="_blank" rel="noopener noreferrer">
+                Demo
+                <span className="visually-hidden"> de {title} (se abre en una pestaña nueva)</span>
+                <Icon name="arrow-up-right" className="link-icon link-icon--external" />
+              </a>
+            )}
+          </div>
+        </footer>
       </div>
-      <div className="project-link">
-        <svg
-          className="github-icon"
-          fill="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-        </svg>
-      </div>
-    </a>
+    </article>
   );
 };
 

@@ -1,0 +1,170 @@
+---
+/**
+ * Navegación fija con efecto glass al hacer scroll, enlace activo
+ * (por ruta y, en la home, por sección visible) y menú móvil animado.
+ * Componente estático: el comportamiento es un script pequeño sin React.
+ */
+import Icon from '../Icon/Icon';
+import { site } from '../../data/site';
+import './Navigation.css';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const links = [
+  { href: '/projects-by-tech', label: 'Proyectos', section: 'proyectos', route: '/projects-by-tech' },
+  { href: '/#stack', label: 'Stack', section: 'stack', route: null },
+  { href: '/#sobre-mi', label: 'Sobre mí', section: 'sobre-mi', route: null },
+];
+
+const isContact = path === '/contact-form';
+---
+
+<header class="nav" data-nav>
+  <nav class="nav__inner container" aria-label="Principal">
+    <a href="/" class="nav__brand" aria-label={`${site.name}, inicio`}>
+      <span class="nav__logo" aria-hidden="true">{site.initials}</span>
+      <span class="nav__name">{site.shortName}</span>
+    </a>
+
+    <ul class="nav__links" role="list">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="nav__link"
+              data-section={link.section}
+              aria-current={link.route === path ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="nav__actions">
+      <a
+        href={site.links.github}
+        class="nav__icon-link"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub (se abre en una pestaña nueva)"
+      >
+        <Icon name="github" size={18} />
+      </a>
+      <a href="/contact-form" class="btn btn-primary nav__cta" aria-current={isContact ? 'page' : undefined}>
+        Contacto
+      </a>
+      <button
+        type="button"
+        class="nav__toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Abrir menú"
+        data-nav-toggle
+      >
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="nav__mobile" data-nav-menu hidden>
+    <ul class="nav__mobile-links container" role="list">
+      {
+        [{ href: '/', label: 'Inicio', route: '/' }, ...links, { href: '/contact-form', label: 'Contacto', route: '/contact-form' }].map(
+          (link, index) => (
+            <li style={`--i: ${index}`}>
+              <a href={link.href} class="nav__mobile-link" aria-current={link.route === path ? 'page' : undefined}>
+                {link.label}
+                <Icon name="arrow-right" size={20} className="nav__mobile-arrow" />
+              </a>
+            </li>
+          ),
+        )
+      }
+    </ul>
+    <p class="nav__mobile-foot container">
+      <a href={site.links.email} class="link link-muted">{site.email}</a>
+    </p>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
+
+  if (nav && toggle && menu) {
+    // Glass al hacer scroll
+    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Menú móvil
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      nav.classList.toggle('is-open', open);
+      document.documentElement.classList.toggle('nav-open', open);
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(() => menu.classList.add('is-open'));
+        menu.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+      } else {
+        menu.classList.remove('is-open');
+        window.setTimeout(() => {
+          if (!menu.classList.contains('is-open')) menu.hidden = true;
+        }, 300);
+      }
+    };
+
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+
+    // Scrollspy en la home: resalta la sección visible
+    const sectionLinks = nav.querySelectorAll<HTMLAnchorElement>('.nav__link[data-section]');
+    const sections = [...sectionLinks]
+      .map((link) => document.getElementById(link.dataset.section ?? ''))
+      .filter((s): s is HTMLElement => s !== null);
+
+    if (location.pathname === '/' && sections.length && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            sectionLinks.forEach((link) => {
+              if (link.dataset.section === entry.target.id) link.setAttribute('aria-current', 'location');
+              else link.removeAttribute('aria-current');
+            });
+          }
+        },
+        { rootMargin: '-45% 0px -50% 0px' },
+      );
+      sections.forEach((s) => observer.observe(s));
+
+      // Al volver al hero, ningún enlace activo
+      const hero = document.getElementById('inicio');
+      if (hero) {
+        new IntersectionObserver(
+          ([entry]) => {
+            if (entry?.isIntersecting) sectionLinks.forEach((l) => l.removeAttribute('aria-current'));
+          },
+          { rootMargin: '-45% 0px -50% 0px' },
+        ).observe(hero);
+      }
+    }
+  }
+</script>

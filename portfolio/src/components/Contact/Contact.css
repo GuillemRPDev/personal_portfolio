@@ -1,32 +1,68 @@
-.contact-section {
-  padding: 5rem 0;
+.contact {
+  overflow: hidden;
 }
 
-.contact-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
+.contact__glow {
+  position: absolute;
+  left: 50%;
+  bottom: -60%;
+  width: min(900px, 120vw);
+  aspect-ratio: 1.4;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgb(255 106 61 / 0.12), transparent);
+  pointer-events: none;
+}
+
+.contact__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
   text-align: center;
 }
 
-.contact-title {
-  font-size: 2.5rem;
-  font-weight: bold;
-  margin-bottom: 3rem;
+.contact__title {
+  max-width: 18ch;
+  font-size: var(--text-4xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
 }
 
-.contact-description {
-  font-size: 1.125rem;
-  margin-bottom: 2rem;
+.contact__lead {
+  margin-inline: auto;
 }
 
-.contact-links {
+.contact__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 1.5rem;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
-.contact-link {
-  color: #6b7280;
-  text-decoration: none;
+.contact__copy {
+  min-width: 156px;
+}
+
+.contact__check-icon {
+  display: none;
+  color: var(--color-success);
+}
+
+.contact__copy.is-copied .contact__copy-icon {
+  display: none;
+}
+
+.contact__copy.is-copied .contact__check-icon {
+  display: block;
+}
+
+.contact__social {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
 }

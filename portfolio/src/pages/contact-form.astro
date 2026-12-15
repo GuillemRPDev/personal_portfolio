@@ -1,8 +1,41 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ContactFormComponent from '../components/ContactForm/ContactForm';
+import AnimatedTitle from '../components/AnimatedTitle/AnimatedTitle';
+import ContactForm from '../components/ContactForm/ContactForm';
+import SocialLinks from '../components/ContactForm/SocialLinks';
+import { site, socialLinks } from '../data/site';
+
+// Servicio del formulario (ver src/components/ContactForm/submitContact.ts).
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
+const accessKey = import.meta.env.PUBLIC_FORM_ACCESS_KEY;
 ---
 
-<Layout>
-	<ContactFormComponent client:only="react" />
+<Layout
+  title="Contacto"
+  description="Contacta con Guillem Riera Padilla, desarrollador full stack disponible para nuevas oportunidades, proyectos y colaboraciones."
+>
+  <AnimatedTitle
+    eyebrow="Contacto"
+    title="Hablemos de tu"
+    highlight="proyecto"
+    subtitle="¿Buscas un desarrollador full stack para tu equipo o tienes una idea que quieres construir? Escríbeme y te respondo lo antes posible."
+  >
+    {
+      site.availableForWork && (
+        <p class="badge badge-success">
+          <span class="pulse-dot" aria-hidden="true" />
+          Disponible para trabajar
+        </p>
+      )
+    }
+  </AnimatedTitle>
+
+  <section class="contact-page" aria-label="Formulario y canales de contacto">
+    <div class="container contact-page__grid">
+      <div class="contact-page__form">
+        <ContactForm client:idle email={site.email} endpoint={endpoint} accessKey={accessKey} />
+      </div>
+      <SocialLinks title="O encuéntrame en" links={socialLinks} />
+    </div>
+  </section>
 </Layout>

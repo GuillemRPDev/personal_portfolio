@@ -1,0 +1,29 @@
+# Redespliega el portfolio en Vercel una vez al día para que los proyectos
+# (leídos de la API de GitHub en build time) estén siempre al día.
+#
+# Requiere el secret VERCEL_DEPLOY_HOOK (Settings → Secrets and variables →
+# Actions) con la URL de un Deploy Hook de Vercel.
+name: Rebuild diario en Vercel
+
+on:
+  schedule:
+    - cron: '0 5 * * *' # todos los días a las 05:00 UTC
+  workflow_dispatch: # botón «Run workflow» en la pestaña Actions
+
+permissions: {}
+
+jobs:
+  trigger-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar al Deploy Hook de Vercel
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo "::error::Falta el secret VERCEL_DEPLOY_HOOK. Créalo en Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 -X POST "$VERCEL_DEPLOY_HOOK"
+          echo "Deploy lanzado en Vercel."

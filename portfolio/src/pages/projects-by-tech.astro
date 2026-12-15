@@ -1,8 +1,29 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProjectsByTechComponent from '../components/ProjectsByTech/ProjectsByTech';
+import AnimatedTitle from '../components/AnimatedTitle/AnimatedTitle';
+import ProjectsByTech from '../components/ProjectsByTech/ProjectsByTech';
+import { getProjectsData } from '../data/loadProjects';
+import { collectTechs } from '../data/projects';
+
+// Misma fuente de datos que la home: GitHub en build + curación.
+const { projects, secondaryLinks, loadedAt } = await getProjectsData();
+const techCount = collectTechs(projects).length;
 ---
 
-<Layout>
-	<ProjectsByTechComponent client:only="react" />
+<Layout
+  title="Proyectos"
+  description="Proyectos de Guillem Riera Padilla, desarrollador full stack: filtra por tecnología y ordena por destacados, recientes o estrellas. Sincronizado con GitHub."
+>
+  <AnimatedTitle
+    eyebrow="Proyectos"
+    title="Todo lo que he"
+    highlight="construido"
+    subtitle="Proyectos personales, de formación y colaboraciones. La lista se sincroniza con mi GitHub: filtra por tecnología u ordénalos como prefieras."
+  >
+    <p class="eyebrow">
+      {projects.length} proyectos · {techCount} tecnologías
+    </p>
+  </AnimatedTitle>
+
+  <ProjectsByTech client:idle projects={projects} now={loadedAt} secondaryLinks={secondaryLinks} />
 </Layout>

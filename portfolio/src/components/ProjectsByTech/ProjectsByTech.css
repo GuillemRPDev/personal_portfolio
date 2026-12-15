@@ -1,137 +1,223 @@
-.projects-by-tech-container {
-  width: 100%;
-  height: 100vh;
-  padding-top: 70px;
-  overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
-  background: #fff;
-  box-sizing: border-box;
+.pbt {
+  padding-bottom: var(--space-section);
 }
 
-/* Básicamente ceros márgenes para cada slide */
-.snap-section {
-  width: 100%;
-  height: 100vh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+/* ---- Barra de herramientas ---- */
+.pbt__toolbar {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.pbt__filters {
   display: flex;
+  gap: var(--space-2);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+}
+
+.pbt__filters::-webkit-scrollbar {
+  display: none;
+}
+
+.pbt__chip {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  box-sizing: border-box;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
-/* Sección de título */
-.title-section {
-  background: linear-gradient(to right, #3b82f6, #8b5cf6);
-  color: white;
+.pbt__chip:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
 }
 
-.title-content {
-  text-align: center;
+.pbt__chip:active {
+  transform: scale(0.97);
 }
 
-.title-content h1 {
-  font-size: 4rem;
-  font-weight: bold;
-  margin: 0 0 1rem 0;
-  letter-spacing: -0.02em;
+.pbt__chip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
-.title-content p {
-  font-size: 1.5rem;
-  margin: 0;
-  opacity: 0.9;
+.pbt__chip-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  opacity: 0.7;
 }
 
-/* Secciones por tecnología */
-.tech-section {
-  background: #f3f4f6;
-  padding-top: 3rem;
-  padding-bottom: 3rem;
+.pbt__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
-.tech-content {
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
+.pbt__count {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
-.tech-title {
-  font-size: 3rem;
-  font-weight: bold;
-  color: #1f2937;
-  text-align: center;
-  margin-bottom: 2.5rem;
-  margin-top: 0;
-  animation: fadeInScale 0.8s ease-out both;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.pbt__count-sort {
+  color: var(--color-text-subtle);
 }
 
-@keyframes fadeInScale {
+.pbt__count strong {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+/* ---- Selector de orden ---- */
+.pbt__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.pbt__sort-label {
+  color: var(--color-text-subtle);
+}
+
+.pbt__select {
+  position: relative;
+  display: inline-flex;
+}
+
+.pbt__select select {
+  appearance: none;
+  height: 36px;
+  padding: 0 calc(var(--space-6) + 4px) 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.pbt__select select:hover {
+  border-color: var(--color-border-strong);
+}
+
+.pbt__select select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.pbt__select option {
+  background: var(--color-surface);
+}
+
+.pbt__select-icon {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* ---- Grid ---- */
+.pbt__grid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.pbt__item {
+  min-width: 0;
+  animation: pbt-in var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes pbt-in {
   from {
     opacity: 0;
-    transform: scale(0.8);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .projects-by-tech-container {
-    padding-top: 70px;
-  }
+/* Duración de las View Transitions al filtrar u ordenar */
+::view-transition-group(*) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
 
-  .snap-section {
-    height: 100vh;
-    padding: 1rem;
-  }
+.pbt__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-9) var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  text-align: center;
+}
 
-  .title-content h1 {
-    font-size: 2.5rem;
-  }
+/* ---- Enlaces secundarios ---- */
+.pbt__secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-hairline);
+  font-size: var(--text-sm);
+}
 
-  .title-content p {
-    font-size: 1.125rem;
-  }
+.pbt__secondary ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
 
-  .tech-title {
-    font-size: 2rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .tech-projects-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    padding: 0;
+@media (min-width: 768px) {
+  .pbt__filters {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
-@media (max-width: 480px) {
-  .projects-by-tech-container {
-    padding-top: 60px;
+@media (min-width: 860px) {
+  .pbt__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .snap-section {
-    height: 100vh;
-  }
-
-  .title-content h1 {
-    font-size: 2rem;
-  }
-
-  .title-content p {
-    font-size: 1rem;
-  }
-
-  .tech-title {
-    font-size: 1.5rem;
+@media (prefers-reduced-motion: reduce) {
+  .pbt__item {
+    animation: none;
   }
 }

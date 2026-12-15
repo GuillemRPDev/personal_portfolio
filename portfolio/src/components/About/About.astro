@@ -1,0 +1,70 @@
+---
+/**
+ * Sobre mí en layout bento: bio, foto, datos clave y vídeo de presentación.
+ * La foto se optimiza en build (WebP + tamaños responsive) con astro:assets.
+ * Para cambiarla, sustituye `src/assets/guillem.jpg`.
+ */
+import { Image } from 'astro:assets';
+import photo from '../../assets/guillem.jpg';
+import VideoPresentation from '../VideoPresentation/VideoPresentation.astro';
+import { site } from '../../data/site';
+import './About.css';
+
+const facts = [
+  { label: 'Formación', value: 'Desarrollo de Aplicaciones Web (DAW)' },
+  { label: 'Enfoque', value: 'Producto completo: interfaz, API y datos' },
+  { label: 'Ahora mismo', value: 'Construyendo League Copilot, un coach con LLMs' },
+];
+---
+
+<section id="sobre-mi" class="section about" aria-labelledby="about-title">
+  <div class="container">
+    <div class="about__bento" data-reveal-group>
+      <article class="about__tile about__bio" data-reveal>
+        <p class="eyebrow"><span class="eyebrow-index">03</span> Sobre mí</p>
+        <h2 id="about-title" class="section-title">De la idea <em>al despliegue</em></h2>
+        <div class="about__text">
+          <p>
+            Soy {site.name}, desarrollador full stack con formación en Desarrollo de Aplicaciones Web. Me gusta
+            llevar un producto de principio a fin: interfaces claras con React y TypeScript, lógica de negocio y APIs
+            con Spring Boot o Django, y datos bien modelados en MySQL.
+          </p>
+          <p>
+            Cuido lo que no se ve: tipado estricto, tests y CI que permiten cambiar el código sin miedo. Sigo
+            aprendiendo cada día, y mis proyectos más recientes exploran cómo integrar modelos de lenguaje en
+            herramientas útiles.
+          </p>
+        </div>
+      </article>
+
+      <figure class="about__tile about__photo" data-reveal>
+        <Image
+          src={photo}
+          alt={`Retrato de ${site.name}`}
+          widths={[320, 480, 640]}
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+          format="webp"
+          quality={80}
+          loading="lazy"
+        />
+        <figcaption>
+          <span>{site.name}</span>
+          <span class="about__photo-role">{site.role}</span>
+        </figcaption>
+      </figure>
+
+      {
+        facts.map((fact, index) => (
+          <div class="about__tile about__fact" style={`grid-area: fact${index + 1}`} data-reveal>
+            <p class="eyebrow">{fact.label}</p>
+            <p class="about__fact-value">{fact.value}</p>
+          </div>
+        ))
+      }
+
+      <div class="about__tile about__video" data-reveal>
+        <VideoPresentation />
+      </div>
+    </div>
+  </div>
+</section>

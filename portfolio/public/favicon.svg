@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#09090b"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#34343b" stroke-width="2"/>
+  <text x="31" y="42" text-anchor="middle" font-family="Geist, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" letter-spacing="-1" fill="#ededef">GR</text>
+  <circle cx="50" cy="48" r="4" fill="#ff6a3d"/>
+</svg>

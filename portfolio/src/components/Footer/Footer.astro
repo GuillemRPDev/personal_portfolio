@@ -1,0 +1,63 @@
+---
+import Icon from '../Icon/Icon';
+import { site, socialLinks } from '../../data/site';
+import './Footer.css';
+
+const year = new Date().getFullYear();
+
+const navLinks = [
+  { href: '/projects-by-tech', label: 'Proyectos' },
+  { href: '/#stack', label: 'Stack' },
+  { href: '/#sobre-mi', label: 'Sobre mí' },
+  { href: '/contact-form', label: 'Contacto' },
+];
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <a href="/" class="footer__logo" aria-label={`${site.name}, inicio`}>{site.initials}</a>
+      <p class="footer__tagline">
+        <strong>{site.name}</strong>
+        <span>{site.role}</span>
+      </p>
+    </div>
+
+    <nav class="footer__col" aria-label="Secciones">
+      <h2 class="footer__heading">Navegación</h2>
+      <ul role="list">
+        {navLinks.map((l) => <li><a class="link link-muted" href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="footer__col">
+      <h2 class="footer__heading">Redes</h2>
+      <ul role="list">
+        {
+          socialLinks.map((l) => (
+            <li>
+              <a
+                class="link link-muted"
+                href={l.href}
+                {...(l.id !== 'email' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {l.label}
+                {l.id !== 'email' && <Icon name="arrow-up-right" className="link-icon link-icon--external" />}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer__bottom">
+    <p>© {year} {site.name}</p>
+    <p>
+      Hecho con <a class="link" href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+    </p>
+    <a href="#main" class="link link-muted footer__top">
+      Volver arriba <Icon name="arrow-up" className="link-icon" />
+    </a>
+  </div>
+</footer>

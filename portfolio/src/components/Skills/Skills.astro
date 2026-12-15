@@ -1,0 +1,62 @@
+---
+/**
+ * Stack: dos filas de logos en marquee infinito (direcciones opuestas,
+ * pausa al pasar el ratón) y un resumen por categorías debajo.
+ * Con movimiento reducido, las filas dejan de moverse y se ajustan.
+ */
+import { stackGroups, stackItems } from '../../data/stack';
+import './Skills.css';
+
+const half = Math.ceil(stackItems.length / 2);
+const rows = [stackItems.slice(0, half), stackItems.slice(half)];
+---
+
+<section id="stack" class="section skills" aria-labelledby="stack-title">
+  <div class="container">
+    <header class="section-header" data-reveal>
+      <p class="eyebrow"><span class="eyebrow-index">02</span> Stack</p>
+      <h2 id="stack-title" class="section-title">Herramientas con las que <em>construyo</em></h2>
+      <p class="section-lead">
+        Tecnologías que he usado en proyectos reales y durante mi formación, del frontend a la base de datos.
+      </p>
+    </header>
+  </div>
+
+  <!-- Decorativo: la lista accesible de tecnologías es el resumen de abajo -->
+  <div class="skills__marquee" data-reveal aria-hidden="true">
+    {
+      rows.map((row, rowIndex) => (
+        <div class={`skills__row ${rowIndex % 2 ? 'skills__row--reverse' : ''}`}>
+          {[0, 1].map((copy) => (
+            <ul class={`skills__track ${copy === 1 ? 'skills__track--copy' : ''}`}>
+              {[...row, ...row].map((tech, i) => (
+                <li class={`skills__item ${i >= row.length ? 'skills__item--dup' : ''}`}>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d={tech.path} />
+                  </svg>
+                  <span>{tech.name}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="container">
+    <dl class="skills__groups" data-reveal-group>
+      {
+        stackGroups.map((group, index) => (
+          <div class="skills__group" data-reveal>
+            <dt>
+              <span class="skills__group-index">0{index + 1}</span>
+              {group.title}
+            </dt>
+            <dd>{group.items.map((i) => i.name).join(' · ')}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

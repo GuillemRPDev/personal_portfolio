@@ -1,0 +1,155 @@
+{
+  "generatedAt": "2026-12-15T00:52:06.475Z",
+  "repos": [
+    {
+      "owner": "GuillemRPDev",
+      "name": "League-Copilot",
+      "description": "AI-powered companion for League of Legends — post-game coaching and draft assistance powered by LLMs and RAG.",
+      "htmlUrl": "https://github.com/GuillemRPDev/League-Copilot",
+      "homepage": null,
+      "stars": 1,
+      "pushedAt": "2026-10-30T21:20:09Z",
+      "topics": [],
+      "languages": {
+        "TypeScript": 29244,
+        "CSS": 4350,
+        "JavaScript": 559
+      },
+      "fork": false,
+      "archived": false,
+      "isTemplate": false
+    },
+    {
+      "owner": "GuillemRPDev",
+      "name": "pcf-report-builder",
+      "description": null,
+      "htmlUrl": "https://github.com/GuillemRPDev/pcf-report-builder",
+      "homepage": "https://pcf-report-builder.vercel.app",
+      "stars": 1,
+      "pushedAt": "2026-06-18T15:42:45Z",
+      "topics": [],
+      "languages": {
+        "JavaScript": 127901,
+        "Python": 43694,
+        "CSS": 4855
+      },
+      "fork": false,
+      "archived": false,
+      "isTemplate": false
+    },
+    {
+      "owner": "GuillemRPDev",
+      "name": "personal_portfolio",
+      "description": "This is my portfolio project",
+      "htmlUrl": "https://github.com/GuillemRPDev/personal_portfolio",
+      "homepage": "https://personal-portfolio-alpha-roan.vercel.app",
+      "stars": 0,
+      "pushedAt": "2026-05-20T11:16:27Z",
+      "topics": [],
+      "languages": {
+        "TypeScript": 22591,
+        "CSS": 20738,
+        "Astro": 1506,
+        "JavaScript": 155
+      },
+      "fork": false,
+      "archived": false,
+      "isTemplate": false
+    },
+    {
+      "owner": "GuillemRPDev",
+      "name": "DAW2",
+      "description": "Repositorio en el que voy a subir todas las prácticas del curso",
+      "htmlUrl": "https://github.com/GuillemRPDev/DAW2",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2026-04-21T18:26:14Z",
+      "topics": [],
+      "languages": {
+        "Jupyter Notebook": 342781,
+        "JavaScript": 76306,
+        "Python": 56585,
+        "HTML": 34525,
+        "CSS": 15888,
+        "PHP": 399
+      },
+      "fork": false,
+      "archived": false,
+      "isTemplate": false
+    },
+    {
+      "owner": "GuillemRPDev",
+      "name": "react-pokemon",
+      "description": null,
+      "htmlUrl": "https://github.com/GuillemRPDev/react-pokemon",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2025-07-14T14:10:49Z",
+      "topics": [],
+      "languages": {
+        "TypeScript": 4656,
+        "CSS": 1314,
+        "JavaScript": 610,
+        "HTML": 357
+      },
+      "fork": false,
+      "archived": true,
+      "isTemplate": false
+    },
+    {
+      "owner": "GuillemRPDev",
+      "name": "projecteProgramacio",
+      "description": null,
+      "htmlUrl": "https://github.com/GuillemRPDev/projecteProgramacio",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2025-04-10T15:05:01Z",
+      "topics": [],
+      "languages": {
+        "JavaScript": 603229,
+        "HTML": 10948,
+        "CSS": 8375
+      },
+      "fork": false,
+      "archived": true,
+      "isTemplate": false
+    },
+    {
+      "owner": "Javiooli",
+      "name": "NessunDorma",
+      "description": null,
+      "htmlUrl": "https://github.com/Javiooli/NessunDorma",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2025-05-20T15:22:27Z",
+      "topics": [],
+      "languages": {
+        "PHP": 337259,
+        "CSS": 152898,
+        "JavaScript": 133898,
+        "HTML": 1480
+      },
+      "fork": false,
+      "archived": false,
+      "isTemplate": false
+    },
+    {
+      "owner": "Javiooli",
+      "name": "Cuina-PedRie",
+      "description": null,
+      "htmlUrl": "https://github.com/Javiooli/Cuina-PedRie",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2026-02-06T16:57:25Z",
+      "topics": [],
+      "languages": {
+        "HTML": 20063,
+        "CSS": 12660,
+        "Python": 10450
+      },
+      "fork": false,
+      "archived": false,
+      "isTemplate": false
+    }
+  ]
+}

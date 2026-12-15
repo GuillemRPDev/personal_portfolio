@@ -1,42 +1,148 @@
-.skills-section {
-  padding: 5rem 0;
-}
-
-.skills-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-.skills-title {
-  font-size: 2.5rem;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 3rem;
-}
-
-.skills-grid {
+.skills__marquee {
+  --marquee-gap: var(--space-3);
+  --marquee-duration: 40s;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
-  max-width: 64rem;
-  margin: 0 auto;
+  gap: var(--marquee-gap);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
 
-.skill-card {
-  background-color: white;
-  padding: 1.5rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  text-align: center;
-  transition: box-shadow 0.3s;
+.skills__row {
+  display: flex;
+  gap: var(--marquee-gap);
+  width: max-content;
 }
 
-.skill-card:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+.skills__track {
+  display: flex;
+  gap: var(--marquee-gap);
+  flex-shrink: 0;
+  animation: skills-marquee var(--marquee-duration) linear infinite;
 }
 
-.skill-name {
-  font-size: 1.25rem;
-  font-weight: 600;
+.skills__row--reverse .skills__track {
+  animation-direction: reverse;
+  animation-duration: calc(var(--marquee-duration) * 1.15);
+}
+
+.skills__marquee:hover .skills__track {
+  animation-play-state: paused;
+}
+
+/* Cada copia se desplaza su propio ancho + el hueco → bucle perfecto */
+@keyframes skills-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--marquee-gap)));
+  }
+}
+
+.skills__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 64px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--inset-highlight);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition:
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.skills__item svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.skills__item:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-2);
+}
+
+.skills__item:hover svg {
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+/* ---- Resumen por categorías ---- */
+.skills__groups {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: clamp(var(--space-7), 5vw, var(--space-9));
+}
+
+.skills__group {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.skills__group dt {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+.skills__group-index {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+.skills__group dd {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 640px) {
+  .skills__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .skills__groups {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Movimiento reducido: sin marquee, logos en rejilla que se ajusta */
+@media (prefers-reduced-motion: reduce) {
+  .skills__marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding-inline: var(--gutter);
+    max-width: calc(var(--container) + var(--gutter) * 2);
+    margin-inline: auto;
+  }
+
+  .skills__row {
+    display: block;
+    width: auto;
+  }
+
+  .skills__track {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    animation: none;
+  }
+
+  .skills__track--copy,
+  .skills__item--dup {
+    display: none;
+  }
 }

@@ -1,0 +1,68 @@
+---
+/**
+ * Hero: nombre, rol, propuesta de valor, CTAs y disponibilidad.
+ * Fondo: rejilla que se ilumina bajo el cursor (spotlight), resplandor
+ * del color de acento que respira despacio y grano global.
+ * Estático: el spotlight lo gestiona `scripts/spotlight.ts`.
+ */
+import Icon from '../Icon/Icon';
+import { site } from '../../data/site';
+import './Hero.css';
+
+const highlights = ['React', 'TypeScript', 'Next.js', 'Spring Boot', 'Django'];
+---
+
+<section id="inicio" class="hero" data-spotlight aria-labelledby="hero-title">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__grid"></div>
+    <div class="hero__grid hero__grid--lit"></div>
+    <div class="hero__glow"></div>
+  </div>
+
+  <div class="container hero__inner">
+    {
+      site.availableForWork && (
+        <p class="badge badge-success hero__status hero__enter" style="--d: 0">
+          <span class="pulse-dot" aria-hidden="true" />
+          Disponible para trabajar
+        </p>
+      )
+    }
+
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__title-line">Guillem Riera</span>
+      <span class="hero__title-line hero__title-line--muted">Padilla</span>
+    </h1>
+
+    <p class="hero__role hero__enter" style="--d: 1">
+      Desarrollador <em class="serif">full stack</em>
+    </p>
+
+    <p class="hero__lead hero__enter" style="--d: 2">
+      Construyo aplicaciones web de principio a fin: interfaces cuidadas en React y TypeScript, APIs sólidas y
+      código con tests que se puede mantener.
+    </p>
+
+    <div class="hero__actions hero__enter" style="--d: 3">
+      <a href="#proyectos" class="btn btn-primary">
+        Ver proyectos
+        <Icon name="arrow-right" className="btn-icon btn-icon--arrow" />
+      </a>
+      <a href="/contact-form" class="btn">Contactar</a>
+    </div>
+  </div>
+
+  <div class="container hero__meta hero__enter" style="--d: 4">
+    <p class="hero__stack">
+      <span class="eyebrow">Stack principal</span>
+      <span class="hero__stack-list">
+        {highlights.map((item) => <span>{item}</span>)}
+      </span>
+    </p>
+  </div>
+
+  <a href="#proyectos" class="hero__scroll hero__enter" style="--d: 5" aria-label="Desplázate hasta los proyectos">
+    <span class="hero__scroll-label" aria-hidden="true">Desplázate</span>
+    <span class="hero__scroll-line" aria-hidden="true"></span>
+  </a>
+</section>
